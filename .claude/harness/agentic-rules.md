@@ -8,7 +8,10 @@ Generic SW-engineering knowledge (principles/patterns/algorithms) lives in
 Tooling-enforced out of the box: `.claude/settings.json` makes
 commit/push/merge, issue close/edit and dependency installs prompt for
 approval, and a PreToolUse hook (`.claude/hooks/block_secrets.py`) blocks
-writing credential-shaped strings. Everything else here is convention —
+writing credential-shaped strings. The project layout
+(`.claude/rules/project-layout.md`) is checked by `scripts/check_layout.py`
+after every Claude edit (PostToolUse hook) and blocks `git commit` via
+`.githooks/pre-commit` once `just install-hooks` has run. Everything else here is convention —
 keep this paragraph honest for your repo (branch protection? CI?), and see
 the `guardrails` skill for the tier breakdown. Model tiers are in
 `.claude/harness/workflow.md` §5.
@@ -22,7 +25,7 @@ the `guardrails` skill for the tier breakdown. Model tiers are in
   `.claude/harness/workflow.md` needs its own go-ahead. A permission prompt
   is not a substitute for asking — ask in the conversation first.
 - Merging to `main` auto-deploys the changed project
-  (`.github/workflows/deploy-*.yml`). Treat "merge" and "deploy" as the same
+  (with mcp-simplr: `.github/workflows/mcp-simplr-deploy.yml`, see `DEPLOY.md`). Treat "merge" and "deploy" as the same
   approval ask, not two. If your deploys aren't automatic on merge, say
   here which approval *is* the deploy approval.
 - Before anything reaches a human checkpoint, it must have gone through the

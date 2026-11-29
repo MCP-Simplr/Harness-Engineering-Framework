@@ -14,24 +14,25 @@ module before writing new code for it.
 
 ## Workspace map
 
-One git repo, one shared workspace (adapt to your own toolchain — a single
-`.venv`/`node_modules`/monorepo package manager, whatever fits), several
-independently-deployed services or apps. Replace this table with your own:
+One git repo, several independently-deployed projects. Each is a top-level
+`<name>_agent/` (FastAPI service) or `<name>_app/` (Vite + React), created
+with `just new-agent <name>` (`--db` adds a database) or `just new-app <name>`,
+never by hand. The layout inside them is fixed and tool-checked: see
+`.claude/rules/project-layout.md`. Add a row per project:
 
 | Project | Purpose | Stack | Port |
 |---|---|---|---|
-| `<project-a>` | `<one-line purpose>` | `<language / framework>` | `<port or "—"` |
-| `<project-b>` | `<one-line purpose>` | `<language / framework>` | `<port or "—"` |
+| `<name>_agent` | `<one-line purpose>` | Python / FastAPI | 8000 |
+| `<name>_app` | `<one-line purpose>` | React / Vite | 5173 |
 
 ## Commands
 
-Pick one canonical task runner (`justfile`, `Makefile`, `package.json`
-scripts — this template ships a `justfile` skeleton) and make it the single
-way anyone — human or agent — runs anything in this workspace. `just --list`
-(or your runner's equivalent) should show every recipe. Prefer
-`just <recipe>` over reconstructing the underlying command by hand — each
-project's own `CLAUDE.md` documents which recipes apply to it and any
-gotchas.
+The root **`justfile`** is the single way anyone (human or agent) runs
+anything here; `just --list` shows every recipe. The project recipes take
+the name: `just run-agent <name>`, `just test-agent <name>`,
+`just run-app <name>`, `just build-app <name>`. `just check-layout` runs the
+layout check and `just test-scripts` tests `scripts/`. Deploying with
+mcp-simplr is optional and described in [DEPLOY.md](DEPLOY.md).
 
 ## Agentic team workflow
 

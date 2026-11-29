@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "_example-project-a": {
+    "_example-your-server": {
       "_comment": "Placeholder — rename/remove this entry and point it at your own MCP server. See .claude/harness/workflow.md §4.",
       "command": "<your-run-command>",
       "args": ["<args>"],

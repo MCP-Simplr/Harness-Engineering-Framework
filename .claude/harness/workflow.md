@@ -43,7 +43,7 @@ once the PRD/TRD is approved.
 GitHub Issues on this repo (`<your-org>/<your-repo>`), not per-project
 repos — one issue tracker, scoped with labels:
 
-- `project:<project-a>`, `project:<project-b>`, ... one label per project
+- `project:<name>-agent`, `project:<name>-app`, ... one label per project
   in your workspace map
 - `status:todo` / `status:in-progress` / `status:review` / `status:done`
 - `type:prd` / `type:trd` — on the intent-level issues from §1, not on
@@ -142,9 +142,8 @@ anyway, so nothing depends on auto-loading. See
   Claude Code, not something a config field requires. Adjust any of the
   three to your own cost/capability tradeoff.
 - **Orchestration**: `.claude/agents/<project>.md` — one subagent per
-  project, model `haiku`. This template ships two illustrative examples
-  (`example-project-a.md`, `example-project-b.md`) — add one per real
-  project in your own workspace map. Each picks up a `project:<name>`
+  project, model `haiku`. `just new-agent`/`just new-app` write one for
+  each project they create (from `templates/subagents/`). Each picks up a `project:<name>`
   ticket, implements it inside its project directory, self-tests, then
   hands off — it does not review its own work or commit it.
 - **Verification loop**: `.claude/agents/reviewer.md`, model `opus` —
