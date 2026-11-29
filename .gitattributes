@@ -1,0 +1,6 @@
+# Keep LF line endings on every checkout, Windows included: bash hooks and Dockerfiles break on CRLF,
+# and the generator copies templates/ byte for byte into new projects.
+.githooks/* text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+templates/** text eol=lf

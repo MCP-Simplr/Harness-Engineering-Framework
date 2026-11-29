@@ -1,0 +1,24 @@
+[project]
+name = "{{name}}-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic-settings>=2.4",
+#{db}
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+#{/db}
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.27",  # FastAPI's TestClient needs it
+]
+
+[tool.pytest.ini_options]
+# Run from backend/, so `import services...` resolves the same way it does in main.py and the Docker image.
+pythonpath = ["."]
+testpaths = ["tests"]

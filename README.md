@@ -13,10 +13,19 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
 - **`.claude/harness/workflow.md`** — the full 6-stage pipeline this
   template runs on: `PRD/TRD → Ticket → CLAUDE.md/Skills → MCP/A2A →
   Harness → Human checkpoint`.
-- **`.claude/agents/`** — example per-project worker agents
-  (`example-project-a.md`, `example-project-b.md`) plus an independent
-  `reviewer.md` (different, more capable model, no write access by
-  design).
+- **`.claude/agents/`** — an independent `reviewer.md` (different, more
+  capable model, no write access by design). `just new-agent`/`new-app`
+  add one worker agent per project here.
+- **`templates/` / `scripts/new_project.py`** — the project generator:
+  `just new-agent <name>` (FastAPI, add `--db` for a database) and
+  `just new-app <name>` (Vite + React) create `<name>_agent`/`<name>_app`
+  in a fixed layout.
+- **`scripts/check_layout.py`** — checks that layout
+  (`.claude/rules/project-layout.md`) after every Claude edit and in the
+  pre-commit hook.
+- **`DEPLOY.md` / `.github/workflows/mcp-simplr-deploy.yml`** — optional
+  one-click deployment of your `_agent` services with
+  [mcp-simplr](https://mcp-simplr.au). See [DEPLOY.md](DEPLOY.md).
 - **`.claude/skills/`** — on-demand reference material: software-engineering
   principles, design patterns (including MCP/A2A topology and agent-harness
   reliability patterns), algorithms, a 5-tier guardrail framework, and the
@@ -26,20 +35,23 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
   is read or edited, for subagents too.
 - **`.claude/settings.json` / `.claude/hooks/`** — the tooling-enforced
   part: commit/push/merge, issue close/edit and dependency installs prompt
-  for approval, and a PreToolUse hook blocks writing credential-shaped
-  strings (needs `uv` on PATH).
+  for approval, a PreToolUse hook blocks writing credential-shaped
+  strings, and a PostToolUse hook runs the layout check (both need `uv`
+  on PATH).
 - **`.claude/harness/templates/`** — PRD/TRD/ticket templates.
-- **`justfile` / `.githooks/` / `.github/`** — task-runner, warn-only
-  pre-commit, and issue-template/deploy-workflow conventions.
+- **`justfile` / `.githooks/` / `.github/`** — task-runner, pre-commit
+  (layout check blocks, dangling-reference check warns), and the issue
+  template.
 
 ## How to use this
 
 1. Use this repo as a GitHub template (or clone it and start a fresh git
    history) for your own workspace.
-2. Grep for `<` and `example-project-` to find every placeholder — replace
-   them with your real project names, stacks, and commands.
-3. Fill in your own workspace map in `CLAUDE.md`, add one `.claude/agents/
-   <project>.md` per real project, and write each project's own `CLAUDE.md`.
+2. Create each project with `just new-agent <name>` (add `--db` if it needs
+   a database) or `just new-app <name>`. Each gets its own `CLAUDE.md` and
+   a worker agent in `.claude/agents/`; fill in the `<...>` placeholders
+   they contain.
+3. Fill in your own workspace map in `CLAUDE.md`.
 4. Wire the pre-commit hook: `just install-hooks` (or `git config
    core.hooksPath .githooks` directly).
 5. Copy `WHITEBOARD.md.example` to `WHITEBOARD.md` (that name is

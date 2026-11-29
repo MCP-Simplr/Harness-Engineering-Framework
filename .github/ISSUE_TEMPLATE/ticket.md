@@ -18,7 +18,7 @@ One or two sentences: what changes and why.
 ## Project
 
 <!-- Add exactly one `project:<name>` label matching a directory in the root
-     CLAUDE.md workspace map, e.g. project:<project-a>, project:<project-b> -->
+     CLAUDE.md workspace map, e.g. project:billing-agent, project:billing-app -->
 
 ## Acceptance criteria
 

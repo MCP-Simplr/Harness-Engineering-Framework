@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
-# Warn-only: surfaces possible dangling references to paths/names deleted by
-# this commit (see scripts/check_dangling_refs.py's own docstring for the
-# full rationale). Never blocks the commit — a human or the reviewer
-# subagent classifies each hit, same as they always have; this just saves
-# them from having to grep by hand across multiple review rounds.
+# Two checks before each commit:
+#  1. Dangling references (warn-only): paths/names deleted by this commit that are still mentioned
+#     elsewhere (see scripts/check_dangling_refs.py). Never blocks; a human or the reviewer
+#     subagent classifies each hit.
+#  2. Project layout (blocking): every *_agent/*_app folder follows .claude/rules/project-layout.md
+#     (scripts/check_layout.py). It checks the working tree, not only the staged files.
 #
-# Enable with: git config core.hooksPath .githooks
+# Enable with: just install-hooks (or git config core.hooksPath .githooks)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-# uv run, not a bare `python3`/`python` — neither is reliably on PATH across
-# every dev environment (a native Windows checkout commonly has neither name
-# resolve), and uv is a reasonable cross-platform baseline if this workspace
-# uses Python (see root justfile). Swap this line for your own toolchain's
-# equivalent if you're not using uv.
-cd "$ROOT" && uv run python scripts/check_dangling_refs.py || true
-exit 0
+if ! command -v uv >/dev/null 2>&1; then
+  echo "Commit blocked: the pre-commit checks need uv (https://docs.astral.sh/uv/) on PATH." >&2
+  exit 1
+fi
+
+# uv run, not a bare `python3`/`python`: neither name reliably resolves on every machine (a native
+# Windows checkout commonly has neither), and uv is this template's cross-platform baseline.
+uv run --no-project python scripts/check_dangling_refs.py || true
+
+if ! uv run --no-project python scripts/check_layout.py; then
+  echo "Commit blocked by the layout check above. Fix the listed files, or see .claude/rules/project-layout.md." >&2
+  exit 1
+fi

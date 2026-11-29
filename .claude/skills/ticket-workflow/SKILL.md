@@ -19,7 +19,7 @@ and `.claude/harness/templates/TICKET.md` for the ticket shape.
    check.
 2. `gh issue edit <n> --add-label status:in-progress --remove-label status:todo`
 3. Branch: `git checkout -b <project>/<issue-number>-<short-slug>` (e.g.
-   `<project-a>/42-fix-something`).
+   `billing_agent/42-fix-something`).
 4. Work inside that project's directory. Its `CLAUDE.md` (auto-loaded) has
    run/test/lint commands.
 
