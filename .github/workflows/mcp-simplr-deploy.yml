@@ -5,7 +5,7 @@
 #   2. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
 #      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
 #   3. asks mcp-simplr to deploy this commit and prints the answer.
-# mcp-simplr then builds each *_agent/backend/Dockerfile and emails you the result.
+# mcp-simplr then builds each *_agent/backend/Dockerfile; the result shows on your mcp-simplr dashboard.
 
 name: mcp-simplr deploy
 
@@ -68,4 +68,4 @@ jobs:
             echo "::error::mcp-simplr did not start the deploy (HTTP $status); the reason is printed above. Questions: contact@mcp-simplr.au"
             exit 1
           fi
-          echo "Deploy started. mcp-simplr emails you when it finishes."
+          echo "Deploy started. See the result on your project page at https://mcp-simplr.au when it finishes."

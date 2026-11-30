@@ -45,7 +45,8 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 ## 4. See the result
 
 - The **workflow log** (Actions tab) says whether mcp-simplr accepted the deploy, and if not, why.
-- mcp-simplr **emails you** when the deploy has finished, with the service address or the error.
+- Your project's page on the [mcp-simplr.au](https://mcp-simplr.au) dashboard shows each deploy's status
+  once it has finished, with the service address or the error.
 
 ## Limits
 
@@ -53,17 +54,26 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 |---|---|---|---|
 | Hosted services (`_agent` folders) | 1 | 3 | 10 |
 | Max instances / memory per service | 1 / 512 MiB | 3 / 1 GiB | 10 / 2 GiB |
-| Requests per month | 100k | 1M | 5M |
+| Monthly hosting allowance | A$3 of compute (about 14 hours of a busy instance) | coming soon | coming soon |
 | Deploys per day | 10 | 30 | 100 |
 | Database | bring your own `DATABASE_URL` | included | included |
 
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
-- the day's deploy limit is used up, or
-- the repo has more `_agent` folders than the plan's hosted services.
+- the day's deploy limit is used up,
+- the repo has more `_agent` folders than the plan's hosted services, or
+- the project is paused (below).
 
-Requests per month count all of the repo's services together. When the total goes over the plan's
-limit, every service is paused until the next month or a plan upgrade.
+There's no limit on requests. A service only uses its allowance while it's starting up or handling
+requests: an idle service costs nothing. On Starter that's about 250,000 requests a month if each takes
+200 ms; more when requests overlap, fewer when each request wakes an idle service (start-up time counts).
+We check every hour, adding up all of the repo's services. When this month's allowance is used up, every
+service is paused (its address stops answering; nothing is deleted) until the 1st of next month (Sydney
+time) or within the hour after a plan upgrade, and the dashboard says so. Deploy again after it resumes.
+
+Separately, each project has a monthly spending limit that also covers builds and storage. If it's
+reached, the services are paused the same way and stay paused until we've looked at what happened: email
+[contact@mcp-simplr.au](mailto:contact@mcp-simplr.au).
 
 ## Databases
 
