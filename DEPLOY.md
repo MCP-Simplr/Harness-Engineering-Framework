@@ -62,7 +62,8 @@ A deploy is refused, and the workflow log says why, when:
 - the day's deploy limit is used up, or
 - the repo has more `_agent` folders than the plan's hosted services.
 
-A service that goes over its monthly requests is paused until the next month.
+Requests per month count all of the repo's services together. When the total goes over the plan's
+limit, every service is paused until the next month or a plan upgrade.
 
 ## Databases
 
