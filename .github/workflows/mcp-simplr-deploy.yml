@@ -1,7 +1,7 @@
 # One-click deployment with mcp-simplr. Owner instructions: DEPLOY.md.
 #
 # This workflow builds and deploys nothing itself. It only:
-#   1. signs in to your mcp-simplr Google Cloud project with GitHub's OIDC token (no stored key),
+#   1. signs in to your Google Cloud project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
 #   2. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
 #      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
 #   3. asks mcp-simplr to deploy this commit and prints the answer.
