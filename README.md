@@ -23,9 +23,10 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
 - **`scripts/check_layout.py`** — checks that layout
   (`.claude/rules/project-layout.md`) after every Claude edit and in the
   pre-commit hook.
-- **`DEPLOY.md` / `.github/workflows/mcp-simplr-deploy.yml`** — optional
-  one-click deployment of your `_agent` services with
-  [mcp-simplr](https://mcp-simplr.au). See [DEPLOY.md](DEPLOY.md).
+- **`DEPLOY.md` / `.github/workflows/mcp-simplr-deploy.yml` /
+  `setup/connect-google-cloud.sh`** — optional one-click deployment of your
+  `_agent` services with [mcp-simplr](https://mcp-simplr.au), into a Google
+  Cloud project you own. See [DEPLOY.md](DEPLOY.md).
 - **`.claude/skills/`** — on-demand reference material: software-engineering
   principles, design patterns (including MCP/A2A topology and agent-harness
   reliability patterns), algorithms, a 5-tier guardrail framework, and the
