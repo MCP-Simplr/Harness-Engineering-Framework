@@ -46,8 +46,17 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
 
 ## How to use this
 
-1. Use this repo as a GitHub template (or clone it and start a fresh git
-   history) for your own workspace.
+Install [Git](https://git-scm.com/downloads),
+[just](https://github.com/casey/just#installation) and
+[uv](https://docs.astral.sh/uv/getting-started/installation/) first. The
+hooks and scripts need `uv` on your PATH. You need
+[Node.js](https://nodejs.org/) only to install and run a frontend made with `just new-app`. You also need a coding agent such as
+[Claude Code](https://claude.com/claude-code).
+
+1. On GitHub, choose **Use this template**, then **Create a new repository**.
+   Then download your new repo and open it in your coding agent:
+   `git clone https://github.com/<you>/<your-repo>.git`, then `cd <your-repo>`,
+   then `claude`. For an existing repo, see [DEPLOY.md](DEPLOY.md#using-an-existing-repo).
 2. Create each project with `just new-agent <name>` (add `--db` if it needs
    a database) or `just new-app <name>`. Each gets its own `CLAUDE.md` and
    a worker agent in `.claude/agents/`; fill in the `<...>` placeholders

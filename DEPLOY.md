@@ -9,6 +9,12 @@ doesn't need it.
 
 ### Using an existing repo
 
+First, download this framework into a temporary folder **outside** your repo, next to it. From inside
+your repo, run `git clone https://github.com/MCP-Simplr/Harness-Engineering-Framework.git ../harness-tmp`.
+Or choose **Code → Download ZIP** on GitHub and unzip it next to your repo. Copy the paths below into your
+repo, keeping the same folders. If your repo already has a `CLAUDE.md`, `.claude/` or `justfile`, merge them
+instead of overwriting. Delete the temporary folder, then commit and push.
+
 You don't need the whole template to deploy. Copy these into your repo:
 - [`.github/workflows/mcp-simplr-deploy.yml`](.github/workflows/mcp-simplr-deploy.yml)
 - [`scripts/sync_deploy_settings.py`](scripts/sync_deploy_settings.py)
@@ -23,8 +29,10 @@ The workflow uses that script to copy your settings. Lay out each service like t
     .env.example   # every setting the service reads, example values only
 ```
 
-To also use the framework (agents, reviewer, human checkpoints), copy `CLAUDE.md`, `.claude/`, `justfile`,
-`scripts/`, `templates/` and `.githooks/`, then run `just install-hooks`.
+To also use the framework (agents, reviewer, human checkpoints), copy the files above plus `CLAUDE.md`,
+`.claude/`, `justfile`, `scripts/`, `templates/` and `.githooks/`. Then run `just install-hooks` in your repo.
+This needs [just](https://github.com/casey/just#installation) and
+[uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## 1. Pick a plan, link the repo, connect Google Cloud
 
