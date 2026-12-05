@@ -4,13 +4,41 @@ One-click deployment builds and runs your `<name>_agent` services on Google Clou
 Google bills you directly for what the services use; mcp-simplr only deploys. After a one-time setup you
 push to GitHub and mcp-simplr builds and deploys the code.
 
-## 1. Pick a plan, register the repo, connect Google Cloud
+You can create the GitHub repo any time before you link it (step 1.3). Creating the mcp-simplr project
+doesn't need it.
 
-1. Sign in at [mcp-simplr.au](https://mcp-simplr.au) and pick a plan for your project.
-2. In the dashboard, register this GitHub repo against the project.
-3. You need a Google account and a Google Cloud billing account with a card
+### Using an existing repo
+
+You don't need the whole template to deploy. Copy these into your repo:
+- [`.github/workflows/mcp-simplr-deploy.yml`](.github/workflows/mcp-simplr-deploy.yml)
+- [`scripts/sync_deploy_settings.py`](scripts/sync_deploy_settings.py)
+- [`scripts/layout/`](scripts/layout/)
+
+The workflow uses that script to copy your settings. Lay out each service like this:
+
+```
+<name>_agent/
+  backend/
+    Dockerfile
+    .env.example   # every setting the service reads, example values only
+```
+
+To also use the framework (agents, reviewer, human checkpoints), copy `CLAUDE.md`, `.claude/`, `justfile`,
+`scripts/`, `templates/` and `.githooks/`, then run `just install-hooks`.
+
+## 1. Pick a plan, link the repo, connect Google Cloud
+
+1. Sign in at [mcp-simplr.au](https://mcp-simplr.au), add a card, and create a project with a plan.
+2. Install the **MCP-Simplr GitHub App** on this repo. It has read-only access to the repo's contents. The
+   install link is in the project's deployment section on the dashboard. mcp-simplr reads your code only
+   through this App, with a short-lived token limited to this one repo.
+3. On the dashboard, enter `owner/repo` and choose **Save**. You're sent to GitHub to authorize the App.
+   mcp-simplr then checks two things: that you can push to the repo (or administer it), and that the App is
+   installed on it. If the repo later shows as not verified, choose **Verify with GitHub**. A deploy from a
+   repo that isn't verified is refused.
+4. You need a Google account and a Google Cloud billing account with a card
    ([create one](https://console.cloud.google.com/billing/create)).
-4. On the dashboard, click **Connect Google Cloud**. It opens Google Cloud Shell with
+5. On the dashboard, click **Get connect code**, then **Open in Cloud Shell**. It opens Google Cloud Shell with
    [`setup/connect-google-cloud.sh`](setup/connect-google-cloud.sh) and shows the command to paste, with
    a one-time code. The script shows which repo it connects and asks before changing anything. It creates
    a project for this repo on your billing account, adds a budget alert that emails you, and gives
@@ -22,7 +50,7 @@ push to GitHub and mcp-simplr builds and deploys the code.
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-5. The script, and then the dashboard, show three values. Add each one as a GitHub repo **Variable**
+6. The script, and then the dashboard, show three values. Add each one as a GitHub repo **Variable**
    (repo **Settings → Secrets and variables → Actions → Variables → New repository variable**):
 
    | Variable | What it is |
@@ -60,6 +88,8 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 ## 4. See the result
 
 - The **workflow log** (Actions tab) says whether mcp-simplr accepted the deploy, and if not, why.
+- If the GitHub App was uninstalled, the deploy fails before anything is built and asks you to install it
+  again.
 - Your project's page on the [mcp-simplr.au](https://mcp-simplr.au) dashboard shows each deploy's status
   once it has finished, with the service address or the error.
 
@@ -75,6 +105,7 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
 - Google Cloud isn't connected (or the access was removed),
+- the repo isn't verified with GitHub (step 1.3),
 - the day's deploy limit is used up, or
 - the repo has more `_agent` folders than the plan's hosted services.
 
