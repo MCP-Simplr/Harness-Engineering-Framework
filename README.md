@@ -17,7 +17,8 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
   capable model, no write access by design). `just new-agent`/`new-app`
   add one worker agent per project here.
 - **`templates/` / `scripts/new_project.py`** — the project generator:
-  `just new-agent <name>` (FastAPI, add `--db` for a database) and
+  `just new-agent <name>` (FastAPI, add `--db` for a database and `--mcp`
+  for an MCP server) and
   `just new-app <name>` (Vite + React) create `<name>_agent`/`<name>_app`
   in a fixed layout.
 - **`scripts/check_layout.py`** — checks that layout
@@ -58,7 +59,7 @@ hooks and scripts need `uv` on your PATH. You need
    `git clone https://github.com/<you>/<your-repo>.git`, then `cd <your-repo>`,
    then `claude`. For an existing repo, see [DEPLOY.md](DEPLOY.md#using-an-existing-repo).
 2. Create each project with `just new-agent <name>` (add `--db` if it needs
-   a database) or `just new-app <name>`. Each gets its own `CLAUDE.md` and
+   a database, `--mcp` if it's an MCP server) or `just new-app <name>`. Each gets its own `CLAUDE.md` and
    a worker agent in `.claude/agents/`; fill in the `<...>` placeholders
    they contain.
 3. Fill in your own workspace map in `CLAUDE.md`.

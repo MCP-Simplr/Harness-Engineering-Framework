@@ -24,8 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout.env_file import read_env_keys  # noqa: E402  (needs the sys.path line above)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-# GitHub adds its own token to `secrets`; it is never a service setting.
-EXCLUDED_NAMES = {"GITHUB_TOKEN"}
+# GitHub adds its own token to `secrets`; it is never a service setting. The mcp-simplr deploy sets
+# MCP_SIMPLR_PUBLIC_URL on the service itself, so a Secret must never stand in for it.
+EXCLUDED_NAMES = {"GITHUB_TOKEN", "MCP_SIMPLR_PUBLIC_URL"}
 # gcloud's message when the secret itself doesn't exist yet.
 NOT_FOUND_MARKER = "NOT_FOUND"
 MAX_ERROR_CHARS = 500

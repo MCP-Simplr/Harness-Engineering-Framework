@@ -11,7 +11,8 @@ default:
 
 # ── New projects ─────────────────────────────────────────────────────────
 
-# Create <name>_agent/, a FastAPI service. Add --db for db/models, db/repositories and DATABASE_URL.
+# Create <name>_agent/, a FastAPI service. Add --db for db/models, db/repositories and DATABASE_URL,
+# and --mcp for an MCP server at /mcp that customers sign in to through mcp-simplr (DEPLOY.md).
 new-agent name *flags:
     uv run --no-project python scripts/new_project.py agent {{name}} {{flags}}
 

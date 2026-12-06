@@ -10,6 +10,12 @@ dependencies = [
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
 #{/db}
+#{mcp}
+    # <2: mcp 2.x removes mcp.server.fastmcp, which services/mcp/mcp_server.py uses. It brings sse-starlette,
+    # whose keep-alive interval mcp_server.py sets.
+    "mcp>=1.26,<2",
+    "httpx>=0.27",
+#{/mcp}
 ]
 
 [dependency-groups]

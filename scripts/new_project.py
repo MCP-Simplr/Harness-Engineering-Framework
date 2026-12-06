@@ -3,7 +3,7 @@
 Creates a new project from templates/ so it starts in the layout scripts/check_layout.py enforces.
 
 Usage (normally via just):
-    python scripts/new_project.py agent <name> [--db]   # <name>_agent/, a FastAPI service
+    python scripts/new_project.py agent <name> [--db] [--mcp]   # <name>_agent/, a FastAPI service
     python scripts/new_project.py app <name>            # <name>_app/, a Vite + React app
 
 Also writes .claude/agents/<name>-agent.md (or -app.md), the project's implementation subagent.
@@ -22,9 +22,21 @@ TEMPLATES = REPO_ROOT / "templates"
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 # Deployed service names are "<owner>-<project>" and Cloud Run caps names at 49 characters.
 MAX_NAME_LENGTH = 30
-DB_START = "#{db}"
-DB_END = "#{/db}"
-DB_ONLY_PATHS = (Path("backend") / "db",)
+# Optional parts of a template. A line "#{db}" starts a block kept only with --db, "#{/db}" ends it.
+FEATURES = ("db", "mcp")
+BLOCK_START = re.compile(r"^#\{([a-z]+)\}$")
+BLOCK_END = re.compile(r"^#\{/([a-z]+)\}$")
+# Paths (relative to the template) that only a project with that feature gets.
+FEATURE_ONLY_PATHS = {
+    "db": (Path("backend") / "db",),
+    "mcp": (
+        Path("backend") / "services" / "mcp",
+        Path("backend") / "endpoints" / "mcp",
+        Path("backend") / "models" / "mcp.py",
+        Path("backend") / "tests" / "services" / "mcp",
+        Path("backend") / "tests" / "endpoints" / "mcp",
+    ),
+}
 SKIPPED_NAMES = {"__pycache__", ".pytest_cache", "node_modules"}
 
 
@@ -41,33 +53,42 @@ def validate_name(name: str) -> None:
         raise TemplateError(f"{name!r} is longer than {MAX_NAME_LENGTH} characters")
 
 
-def render(text: str, values: dict[str, str], with_db: bool) -> str:
-    """Keep or drop #{db} ... #{/db} blocks, then fill in {{placeholders}}."""
+def render(text: str, values: dict[str, str], features: frozenset[str]) -> str:
+    """Keep each #{feature} ... #{/feature} block only if that feature is on, then fill in {{placeholders}}."""
     kept = []
-    in_db_block = False
+    open_block = None
     for line in text.splitlines(keepends=True):
         marker = line.strip()
-        if marker == DB_START:
-            in_db_block = True
-        elif marker == DB_END:
-            in_db_block = False
-        elif with_db or not in_db_block:
+        start, end = BLOCK_START.match(marker), BLOCK_END.match(marker)
+        if start:
+            if open_block or start.group(1) not in FEATURES:
+                raise TemplateError(f"unexpected {marker} (blocks can't nest; features: {', '.join(FEATURES)})")
+            open_block = start.group(1)
+        elif end:
+            if end.group(1) != open_block:
+                raise TemplateError(f"{marker} doesn't close an open block")
+            open_block = None
+        elif open_block is None or open_block in features:
             kept.append(line)
-    if in_db_block:
-        raise TemplateError(f"unclosed {DB_START} block")
+    if open_block:
+        raise TemplateError(f"unclosed #{{{open_block}}} block")
     rendered = "".join(kept)
     for key, value in values.items():
         rendered = rendered.replace("{{" + key + "}}", value)
     return rendered
 
 
-def template_files(source: Path, with_db: bool) -> list[Path]:
+def template_files(source: Path, features: frozenset[str]) -> list[Path]:
+    excluded = []
+    for feature, paths in FEATURE_ONLY_PATHS.items():
+        if feature not in features:
+            excluded.extend(paths)
     files = []
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
         if not path.is_file() or SKIPPED_NAMES.intersection(relative.parts):
             continue
-        if not with_db and any(relative.is_relative_to(db_path) for db_path in DB_ONLY_PATHS):
+        if any(relative.is_relative_to(excluded_path) for excluded_path in excluded):
             continue
         files.append(relative)
     return files
@@ -80,9 +101,17 @@ def write_file(target: Path, text: str) -> None:
         handle.write(text)
 
 
-def create_project(kind: str, name: str, with_db: bool, root: Path = REPO_ROOT) -> list[Path]:
+def create_project(kind: str, name: str, with_db: bool, root: Path = REPO_ROOT, with_mcp: bool = False) -> list[Path]:
     """Write the project and its subagent file under root; return every path written."""
     validate_name(name)
+    if kind != "agent" and (with_db or with_mcp):
+        raise TemplateError("--db and --mcp are for agents only")
+    chosen = set()
+    if with_db:
+        chosen.add("db")
+    if with_mcp:
+        chosen.add("mcp")
+    features = frozenset(chosen)
     project = f"{name}_{kind}"
     slug = project.replace("_", "-")
     target = root / project
@@ -93,19 +122,21 @@ def create_project(kind: str, name: str, with_db: bool, root: Path = REPO_ROOT) 
     values = {"name": name, "project": project, "slug": slug}
     source = TEMPLATES / kind
     written = []
-    for relative in template_files(source, with_db):
-        text = render((source / relative).read_text(encoding="utf-8"), values, with_db)
+    for relative in template_files(source, features):
+        text = render((source / relative).read_text(encoding="utf-8"), values, features)
         write_file(target / relative, text)
         written.append(target / relative)
-    write_file(subagent, render((TEMPLATES / "subagents" / f"{kind}.md").read_text(encoding="utf-8"), values, with_db))
+    write_file(subagent, render((TEMPLATES / "subagents" / f"{kind}.md").read_text(encoding="utf-8"), values, features))
     written.append(subagent)
     return written
 
 
-def next_steps(kind: str, name: str) -> str:
+def next_steps(kind: str, name: str, with_mcp: bool = False) -> str:
     project = f"{name}_{kind}"
     if kind == "agent":
         run = f"  cp {project}/backend/.env.example {project}/backend/.env\n  just test-agent {name}\n  just run-agent {name}"
+        if with_mcp:
+            run += f"\n  Set SIMPLR_PROJECT_KEY in {project}/backend/.env to your mcp-simplr project key (DEPLOY.md, MCP servers)."
     else:
         run = f"  (cd {project} && npm install)\n  just run-app {name}"
     return (f"Created {project}/ and .claude/agents/{project.replace('_', '-')}.md.\n\nNext:\n{run}\n"
@@ -118,15 +149,16 @@ def main() -> int:
     agent = kinds.add_parser("agent", help="a FastAPI service: <name>_agent/")
     agent.add_argument("name")
     agent.add_argument("--db", action="store_true", help="add db/models, db/repositories and a DATABASE_URL setting")
+    agent.add_argument("--mcp", action="store_true", help="add an MCP server at /mcp, signed in through mcp-simplr")
     app = kinds.add_parser("app", help="a Vite + React app: <name>_app/")
     app.add_argument("name")
     args = parser.parse_args()
     try:
-        create_project(args.kind, args.name, with_db=getattr(args, "db", False))
+        create_project(args.kind, args.name, with_db=getattr(args, "db", False), with_mcp=getattr(args, "mcp", False))
     except TemplateError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
-    print(next_steps(args.kind, args.name))
+    print(next_steps(args.kind, args.name, with_mcp=getattr(args, "mcp", False)))
     return 0
 
 

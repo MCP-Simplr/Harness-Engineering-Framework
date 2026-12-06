@@ -15,4 +15,8 @@ RUN useradd --create-home appuser
 USER appuser
 
 ENV PORT=8080
+#{mcp}
+# Trust Cloud Run's front end for X-Forwarded-Proto, so the server names its own address as https://.
+ENV FORWARDED_ALLOW_IPS=*
+#{/mcp}
 CMD exec /app/.venv/bin/uvicorn main:app --host 0.0.0.0 --port "$PORT"

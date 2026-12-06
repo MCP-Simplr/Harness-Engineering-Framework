@@ -10,7 +10,8 @@ paths:
 # Project layout (tooling-enforced)
 
 Every project is a top-level `<name>_agent/` (FastAPI service) or `<name>_app/` (Vite + React). Create
-them with `just new-agent <name>` (add `--db` for a database) or `just new-app <name>`, never by hand.
+them with `just new-agent <name>` (add `--db` for a database, `--mcp` for an MCP server) or
+`just new-app <name>`, never by hand.
 `scripts/check_layout.py` checks the rules below. It runs after every Claude Write/Edit inside a
 project (PostToolUse hook in `.claude/settings.json`) and in `.githooks/pre-commit` (blocks the commit).
 Run it yourself with `just check-layout`.
@@ -35,6 +36,8 @@ the mcp-simplr deploy can build any project without per-project setup.
       base.py, session.py           the declarative Base, engine and session dependency
       models/<table>.py             one SQLAlchemy table class (with __tablename__) per file
       repositories/<aggregate>.py   one public repository class per file
+    services/mcp/, endpoints/mcp/,  only with --mcp: the MCP server, its sign-in check
+    models/mcp.py                   and its OAuth resource metadata (same rules as above)
 <name>_app/
   package.json, .env.example        every key starts with VITE_ (public: it ends up in the browser)
   src/config.ts                     the only file that reads import.meta.env

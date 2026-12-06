@@ -12,8 +12,9 @@ from new_project import create_project  # noqa: E402  (needs the sys.path line a
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A repo root holding a freshly generated demo_agent, store_agent (--db) and demo_app."""
+    """A repo root holding a freshly generated demo_agent, store_agent (--db), tools_agent (--mcp) and demo_app."""
     create_project("agent", "demo", with_db=False, root=tmp_path)
     create_project("agent", "store", with_db=True, root=tmp_path)
+    create_project("agent", "tools", with_db=False, root=tmp_path, with_mcp=True)
     create_project("app", "demo", with_db=False, root=tmp_path)
     return tmp_path
