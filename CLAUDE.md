@@ -16,7 +16,7 @@ module before writing new code for it.
 
 One git repo, several independently-deployed projects. Each is a top-level
 `<name>_agent/` (FastAPI service) or `<name>_app/` (Vite + React), created
-with `just new-agent <name>` (`--db` adds a database) or `just new-app <name>`,
+with `just new-agent <name>` (`--db` adds a database, `--mcp` an MCP server) or `just new-app <name>`,
 never by hand. The layout inside them is fixed and tool-checked: see
 `.claude/rules/project-layout.md`. Add a row per project:
 

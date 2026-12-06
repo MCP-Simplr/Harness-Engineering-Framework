@@ -1,6 +1,9 @@
 """The only place this service reads environment variables. Every field here is listed in .env.example."""
 from functools import lru_cache
 
+#{mcp}
+from pydantic import SecretStr
+#{/mcp}
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +17,13 @@ class Settings(BaseSettings):
 #{db}
     database_url: str
 #{/db}
+#{mcp}
+    # Your mcp-simplr project key (simplr_owner_...): checks each caller's sign-in. Required to serve /mcp.
+    simplr_project_key: SecretStr = SecretStr("")
+    # Set by the mcp-simplr deploy to your permanent https://<name>.mcp-simplr.au/mcp address. Leave it empty
+    # locally: the server then names its own address.
+    mcp_simplr_public_url: str = ""
+#{/mcp}
 
 
 @lru_cache
