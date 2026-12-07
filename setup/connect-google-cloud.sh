@@ -166,7 +166,8 @@ usage() {
 confirm() {
   [[ "$ASSUME_YES" == 1 || "$DRY_RUN" == 1 ]] && return 0
   local answer
-  { read -r -p "$1 [y/N] " answer </dev/tty; } 2>/dev/null || die "no answer; re-run with --yes to skip this question"
+  printf '%s [y/N] ' "$1"
+  { read -r answer </dev/tty; } 2>/dev/null || die "no answer; re-run with --yes to skip this question"
   [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || die "stopped; nothing was changed"
 }
 
