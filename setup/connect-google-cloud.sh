@@ -70,7 +70,8 @@ DEPLOYER_PERMISSIONS=(
   run.configurations.get run.routes.get
   cloudbuild.builds.create cloudbuild.builds.get
   storage.buckets.create storage.buckets.get storage.buckets.list storage.objects.create
-  artifactregistry.repositories.get artifactregistry.packages.get artifactregistry.packages.list
+  artifactregistry.repositories.get artifactregistry.repositories.downloadArtifacts
+  artifactregistry.packages.get artifactregistry.packages.list
   artifactregistry.dockerimages.get artifactregistry.dockerimages.list
   artifactregistry.versions.get artifactregistry.versions.list artifactregistry.versions.delete
   artifactregistry.tags.get artifactregistry.tags.list artifactregistry.tags.delete
