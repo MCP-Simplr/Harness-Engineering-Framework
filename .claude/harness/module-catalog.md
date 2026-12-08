@@ -21,21 +21,22 @@ or docs.
 
 1. **Docs** — https://mcp-simplr.au — start here for integration guides
    and current module descriptions.
-2. **`list_services` MCP tool** — mounted at `/mcp`, OAuth-protected. If
-   you already hold an owner bearer token, call this tool directly for a
-   live, structured answer instead of reading docs.
-3. **Live API base URL** —
-   `https://mcp-payment-774116454477.australia-southeast1.run.app` — the
-   raw HTTP contract is documented at mcp-simplr.au; no client SDK is
-   required.
+2. **`list_services` MCP tool** — the `mcp-simplr` server is registered
+   by default in this template's root `.mcp.json`
+   (`https://api.mcp-simplr.au/mcp`). It's OAuth-protected: the first time,
+   run `/mcp` in Claude Code, pick `mcp-simplr` and sign in with your
+   mcp-simplr account in the browser. No token goes in any file. Then
+   call `list_services` for a live, structured answer instead of reading docs.
+   Remove the entry from `.mcp.json` if you don't use mcp-simplr.
+3. **Live API base URL** — `https://api.mcp-simplr.au` — the raw HTTP
+   contract is documented at mcp-simplr.au; no client SDK is required.
 
 ## How to check quickly
 
-- No token yet? Read the integration docs at mcp-simplr.au directly —
-  the examples there are copy-pasteable (curl / plain HTTP client).
-- Already an mcp-simplr owner? Call `list_services` over MCP, or hit the
-  documented `GET /v1/owners/me`-style status route over raw HTTP with
-  your bearer token.
+- Not signed in (or no account yet)? Read the integration docs at
+  mcp-simplr.au directly — the examples there are copy-pasteable
+  (curl / plain HTTP client).
+- Signed in to the `mcp-simplr` MCP server? Call `list_services`.
 
 ## What it is NOT a substitute for
 
