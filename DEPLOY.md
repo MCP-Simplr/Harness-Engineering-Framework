@@ -108,7 +108,7 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 | Hosted services (`_agent` folders) | 1 | 3 | 10 |
 | Max instances / memory per service | 1 / 512 MiB | 3 / 1 GiB | 10 / 2 GiB |
 | Deploys per day | 5 | 30 | 100 |
-| Database | bring your own `DATABASE_URL` | created for you | created for you |
+| Database (created when your code has tables) | 10 GB | 20 GB | 40 GB, larger machine |
 
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
@@ -125,9 +125,16 @@ at a budget. Change the amount under **Billing → Budgets & alerts** in the Goo
 ## Databases
 
 Generate a service with a database using `just new-agent <name> --db`. It reads the `DATABASE_URL`
-setting. Bring your own Postgres database and add its connection string as the `DATABASE_URL` Secret.
-On Growth and Pro (coming soon), a deploy creates a small Cloud SQL database in your project when an
-`.env.example` lists `DATABASE_URL` and you haven't set your own; Google bills it to you.
+setting. On every plan, the first deploy after a service has a table file in `backend/db/models/`
+creates a Postgres (Cloud SQL) database in your Google Cloud project and gives that service
+`DATABASE_URL`. Leave `DATABASE_URL` out of your GitHub Secrets for this (the deploy log then notes it
+wasn't copied; that's expected). Google bills the database to you: even the smallest costs more a
+month than the Starter plan, and it will pass the default budget alert of 10 a month, so raise that.
+Upgrading grows the database; downgrading never shrinks or deletes it (delete it yourself in the
+Google Cloud console if you no longer need it).
+
+To use your own Postgres database instead, add its connection string as the `DATABASE_URL` Secret
+before the first deploy that has tables: then none is created.
 
 ## MCP servers
 
