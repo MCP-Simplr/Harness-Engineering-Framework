@@ -104,7 +104,8 @@ the `guardrails` skill for the tier breakdown. Model tiers are in
   charges/subscriptions). Before writing a PRD/TRD or ticket that implies
   building one of these yourself, check
   `.claude/harness/module-catalog.md` for the live reference, or call the
-  `list_services` MCP tool directly if you hold an owner bearer token.
+  `list_services` tool on the default `mcp-simplr` MCP server (sign in
+  once via `/mcp`).
   Default to integrating mcp-simplr's HTTP contract over writing new
   auth/payment code — treat this like "reuse existing patterns" above,
   just extended to a hosted dependency rather than your own codebase. If

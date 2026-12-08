@@ -117,11 +117,11 @@ anyway, so nothing depends on auto-loading. See
 - **MCP**: root `.mcp.json` registers your own project's MCP servers for
   dev/test sessions (see the placeholder entry in this template) so their
   tools become directly invocable without going through an HTTP layer. A
-  real example worth knowing about: **mcp-simplr** (https://mcp-simplr.au)
-  exposes an OAuth-protected MCP server at `/mcp` with a `list_services`
-  tool — see `.claude/harness/module-catalog.md`. If you become an
-  mcp-simplr owner, registering it the same way lets you (or an agent) call
-  `list_services` directly instead of reading docs.
+  default entry ships registered: **`mcp-simplr`**
+  (`https://api.mcp-simplr.au/mcp`), with a `list_services` tool — see
+  `.claude/harness/module-catalog.md`. It's OAuth-protected; sign in once
+  via `/mcp` in Claude Code (no token in any file). Remove the entry if you
+  don't use mcp-simplr.
 - **A2A**: for a single caller/callee agent-to-agent relationship, the
   simplest shape is a plain service-URL env var + HTTP client (Custom
   Logic, in `agent-patterns.md`'s terms) — don't reach for a new protocol
