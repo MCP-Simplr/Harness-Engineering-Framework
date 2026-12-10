@@ -28,6 +28,7 @@ the mcp-simplr deploy can build any project without per-project setup.
     constants.py                    fixed values only, no classes or functions
     .env.example                    every Settings field, upper-cased, no real values
     Dockerfile, pyproject.toml
+    deploy.toml                     optional: Cloud Run instances, CPU, memory (DEPLOY.md "Service size")
     services/<domain>/<name>.py     one public class per file, no routes
     endpoints/<area>/<name>.py      a module-level router = APIRouter(...); handlers call services
     models/<domain>.py              Pydantic models (and the Enums they use) only
