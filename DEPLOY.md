@@ -90,7 +90,8 @@ Secrets and variables → Actions → Secrets → New repository secret**). A se
   workflow**. Changing a secret doesn't redeploy by itself.
 
 Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`, with a
-`*.run.app` web address. `<name>_app` frontends aren't hosted: put an app's `npm run build` output
+`*.run.app` web address. A repo can have any number of them; they build at the same time. Each starts on the
+cheapest setup; see [Service size](#service-size) to change it. `<name>_app` frontends aren't hosted: put an app's `npm run build` output
 (`dist/`) on any static host.
 
 ## 4. See the result
@@ -105,8 +106,6 @@ Each `<name>_agent` becomes its own service, built from its `backend/Dockerfile`
 
 | | Starter | Growth (coming soon) | Pro (coming soon) |
 |---|---|---|---|
-| Hosted services (`_agent` folders) | 1 | 3 | 10 |
-| Max instances / memory per service | 1 / 512 MiB | 3 / 1 GiB | 10 / 2 GiB |
 | Deploys per day | 5 | 30 | 100 |
 | Database (created when your code has tables) | 10 GB | 20 GB | 40 GB, larger machine |
 
@@ -115,12 +114,45 @@ A deploy is refused, and the workflow log says why, when:
 - Google Cloud isn't connected (or the access was removed),
 - the repo isn't verified with GitHub (step 1.3),
 - the day's deploy limit is used up, or
-- the repo has more `_agent` folders than the plan's hosted services.
+- a `deploy.toml` has an unknown key or a value outside the allowed ranges (see [Service size](#service-size)).
+
+No plan limits how many services you host or how big they are: you set that per service, and Google bills you
+for it. A deploy that runs longer than 40 minutes is stopped and reported as taking too long.
 
 There's no limit on requests. Services scale to zero when idle, and Google bills your billing account for
 what they use, under Google's own pricing (including any free tier it offers). The budget alert defaults to
 10 a month in your billing currency and emails you at 50%, 90% and 100% of it; Google doesn't stop services
 at a budget. Change the amount under **Billing → Budgets & alerts** in the Google Cloud console.
+
+## Service size
+
+Every service starts on the cheapest setup: it scales to zero when idle, runs at most 1 instance, and has 1 CPU
+(billed only while it handles a request) and 512 MiB of memory. To change that, add
+`<name>_agent/backend/deploy.toml` and push. Your coding agent can write it for you. Every key is optional; a
+missing key keeps the default.
+
+```toml
+max_instances = 3    # 1-100: the most copies of the service that run at once during a traffic spike
+min_instances = 0    # 0 up to max_instances; above 0, Google bills an idle copy all the time (no cold starts)
+cpu = 1              # 1, 2, 4 or 8
+memory = "1Gi"       # "<n>Mi" or "<n>Gi"
+```
+
+| `cpu` | `memory` allowed |
+|---|---|
+| 1 | 512 MiB to 4 GiB |
+| 2 | 512 MiB to 8 GiB |
+| 4 | 2 GiB to 16 GiB |
+| 8 | 4 GiB to 32 GiB |
+
+- **Google bills you for what you raise.** More CPU or memory costs more per second, and `min_instances` above 0
+  bills you even when nobody uses the service.
+- **Keep `max_instances` low.** The budget alert only emails you; it doesn't stop anything. The maximum is what
+  limits your bill if traffic spikes.
+- **Set these in the file, not in the Google Cloud console.** Every deploy applies the file (or the defaults),
+  so a change made only in the console is replaced by the next deploy.
+- A file with an unknown key or a value outside these ranges fails the deploy before anything changes, and the
+  workflow log names the file.
 
 ## Databases
 
