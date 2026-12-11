@@ -112,10 +112,13 @@ multi-agent sounds more sophisticated (see `swe-principles`: KISS).
   removes an unnecessary model decision point.
 - **Real worked example — mcp-simplr's `/mcp` server.** mcp-simplr
   (https://mcp-simplr.au, see `.claude/harness/module-catalog.md`) runs an
-  OAuth-protected MCP server exposing `list_services`, `get_service_status`,
-  `subscribe_service`, and `unsubscribe_service` — four coarse-grained
-  tools, one per distinct action, each returning a structured result rather
-  than requiring the model to assemble one from several smaller calls.
+  OAuth-protected MCP server exposing `list_services`, `get_setup_guide` and
+  `prepare_project`: three coarse-grained tools, one per distinct action, each
+  returning one complete answer (JSON, or the guide as markdown) rather than
+  requiring the model to assemble one from several smaller calls. It also shows a human-approval boundary: no tool
+  can start a paid plan or create a project. `prepare_project` only validates
+  the agent's proposal and returns a link where the human checks it and pays.
+  Approval asked for in chat would be only as trustworthy as the agent.
   Worth reading as a working example of the "coarse-grained tools" and
   "tool descriptions are the interface contract" points below, on a real,
   currently-running server.
