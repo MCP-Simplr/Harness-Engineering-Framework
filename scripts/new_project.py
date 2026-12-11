@@ -136,7 +136,8 @@ def next_steps(kind: str, name: str, with_mcp: bool = False) -> str:
     if kind == "agent":
         run = f"  cp {project}/backend/.env.example {project}/backend/.env\n  just test-agent {name}\n  just run-agent {name}"
         if with_mcp:
-            run += f"\n  Set SIMPLR_PROJECT_KEY in {project}/backend/.env to your mcp-simplr project key (DEPLOY.md, MCP servers)."
+            run += (f"\n  Set SIMPLR_PROJECT_KEY in {project}/backend/.env to your mcp-simplr project key, and add it as a"
+                    "\n  GitHub Secret with the same name for deploys: gh secret set SIMPLR_PROJECT_KEY (DEPLOY.md, MCP servers).")
     else:
         run = f"  (cd {project} && npm install)\n  just run-app {name}"
     return (f"Created {project}/ and .claude/agents/{project.replace('_', '-')}.md.\n\nNext:\n{run}\n"
