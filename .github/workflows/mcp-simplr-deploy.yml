@@ -1,7 +1,9 @@
 # One-click deployment with mcp-simplr. Owner instructions: DEPLOY.md.
 #
 # This workflow builds and deploys nothing itself. It only:
-#   1. signs in to your Google Cloud project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
+#   0. asks mcp-simplr which Google Cloud project this repo deploys to (scripts/deploy_config.py). If the repo
+#      isn't connected yet it stops here with a notice saying what to do on the dashboard,
+#   1. signs in to that project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
 #   2. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
 #      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
 #   3. asks mcp-simplr to deploy this commit and prints the answer.
@@ -28,27 +30,37 @@ env:
 
 jobs:
   deploy:
-    # Skipped until you register the repo and add the three MCP_SIMPLR_* Variables (DEPLOY.md, step 1).
-    if: vars.MCP_SIMPLR_GCP_PROJECT != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      - name: Find your Google Cloud project
+        id: gcp
+        env:
+          # Only for repos set up before mcp-simplr answered this itself; when all three are set they win.
+          VAR_GCP_PROJECT: ${{ vars.MCP_SIMPLR_GCP_PROJECT }}
+          VAR_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.MCP_SIMPLR_WORKLOAD_IDENTITY_PROVIDER }}
+          VAR_SERVICE_ACCOUNT: ${{ vars.MCP_SIMPLR_SERVICE_ACCOUNT }}
+        run: python3 scripts/deploy_config.py
+
       - name: Sign in to your mcp-simplr Google Cloud project
+        if: steps.gcp.outputs.ready == 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
         with:
-          workload_identity_provider: ${{ vars.MCP_SIMPLR_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.MCP_SIMPLR_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ steps.gcp.outputs.workload_identity_provider }}
+          service_account: ${{ steps.gcp.outputs.service_account }}
 
       - name: Copy settings to Secret Manager
+        if: steps.gcp.outputs.ready == 'true'
         env:
           GITHUB_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_VARS_JSON: ${{ toJSON(vars) }}
-          GCP_PROJECT: ${{ vars.MCP_SIMPLR_GCP_PROJECT }}
+          GCP_PROJECT: ${{ steps.gcp.outputs.gcp_project }}
         run: python3 scripts/sync_deploy_settings.py
 
       - name: Ask mcp-simplr to deploy
+        if: steps.gcp.outputs.ready == 'true'
         run: |
           set -euo pipefail
           # A second OIDC token, this one addressed to mcp-simplr rather than Google.

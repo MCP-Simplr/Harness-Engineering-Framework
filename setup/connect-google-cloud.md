@@ -41,4 +41,5 @@ bash setup/connect-google-cloud.sh --disconnect <mcps-project-id>
 
 ## Done
 
-Add the three GitHub Variables the script printed (they're also on the dashboard), then push to `main`.
+Push to `main` (or run the **mcp-simplr deploy** workflow) to deploy. There's nothing to copy into GitHub:
+the deploy asks mcp-simplr which Google Cloud project to use.
