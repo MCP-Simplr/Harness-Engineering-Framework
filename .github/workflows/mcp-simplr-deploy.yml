@@ -68,4 +68,4 @@ jobs:
             echo "::error::mcp-simplr did not start the deploy (HTTP $status); the reason is printed above. Questions: contact@mcp-simplr.au"
             exit 1
           fi
-          echo "Deploy started. See the result on your project page at https://mcp-simplr.au when it finishes."
+          echo "Deploy started. The result will appear as the 'mcp-simplr deploy' check on commit $GITHUB_SHA, and on your project page at https://mcp-simplr.au."
