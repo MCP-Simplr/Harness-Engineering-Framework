@@ -37,7 +37,7 @@ This needs [just](https://github.com/casey/just#installation) and
 ## 1. Pick a plan, link the repo, connect Google Cloud
 
 1. Sign in at [mcp-simplr.au](https://mcp-simplr.au), add a card, and create a project with a plan.
-2. Install the **MCP-Simplr GitHub App** on this repo. It has read-only access to the repo's contents. The
+2. Install the **MCP-Simplr GitHub App** on this repo. It can read the repo's contents (never change them) and post each deploy's result as a check. The
    install link is in the project's deployment section on the dashboard. mcp-simplr reads your code only
    through this App, with a short-lived token limited to this one repo.
 3. On the dashboard, enter `owner/repo` and choose **Save**. You're sent to GitHub to authorize the App.
@@ -97,10 +97,34 @@ cheapest setup; see [Service size](#service-size) to change it. `<name>_app` fro
 ## 4. See the result
 
 - The **workflow log** (Actions tab) says whether mcp-simplr accepted the deploy, and if not, why.
+- Once accepted, the deploy runs on our side. Its result appears as the **`mcp-simplr deploy` check on the
+  commit that was deployed**: the commit the workflow run was for (the workflow log names it). After a PR merge
+  that is the merge (or squash) commit on `main`, not the PR's own commits. The check shows "in progress", then ✅ with the
+  service addresses or ❌ with the reason, for example a `deploy.toml` mistake or a failed build.
+- The check needs the MCP-Simplr GitHub App's **Checks** permission. GitHub asks the account that installed the App
+  to approve the new permission once (in that account's settings, under installed GitHub Apps). Until then, deploys still work and the
+  result is only on the dashboard.
 - If the GitHub App was uninstalled, the deploy fails before anything is built and asks you to install it
   again.
 - Your project's page on the [mcp-simplr.au](https://mcp-simplr.au) dashboard shows each deploy's status
   once it has finished, with the service address or the error.
+
+**For coding agents:** after pushing to `main` (or merging a PR into it), read the check on that commit:
+
+```bash
+sha=$(git rev-parse HEAD)   # the commit you pushed to main (after a PR merge: git fetch, then origin/main)
+gh api "repos/{owner}/{repo}/commits/$sha/check-runs?check_name=mcp-simplr%20deploy" \
+  --jq '.check_runs[] | {status, conclusion, message: (.output.text // .output.summary)}'
+```
+
+Wait while `status` is `queued` or `in_progress` (a deploy can take up to about 40 minutes). On `failure`,
+`message` says what to fix: fix it, push again, and read the check on the new commit. If no check appears within
+a few minutes, look at the **workflow run** for that commit (`gh run list --commit $sha`):
+- the run failed: the deploy was refused, and its log says why;
+- the run was cancelled: a newer push replaced it, so this commit is never deployed; read the newer commit's check;
+- the run succeeded, but no check yet: our deploy may still be queued behind another deploy of this project
+  (up to about 45 minutes); if the project page shows this deploy finished and there is still no check, the
+  App's Checks permission isn't approved yet (see above).
 
 ## Limits
 
@@ -111,10 +135,12 @@ cheapest setup; see [Service size](#service-size) to change it. `<name>_app` fro
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
 - Google Cloud isn't connected (or the access was removed),
-- the repo isn't verified with GitHub (step 1.3),
-- the day's deploy limit is used up, or
-- a `deploy.toml` has an unknown key or a value outside the allowed ranges (see [Service size](#service-size)
-  and [Database machine](#database-machine)).
+- the repo isn't verified with GitHub (step 1.3), or
+- the day's deploy limit is used up.
+
+A deploy that started fails before anything changes, and the commit check says why, when a `deploy.toml` has an
+unknown key or a value outside the allowed ranges (see [Service size](#service-size) and
+[Database machine](#database-machine)).
 
 No plan limits how many services you host, how big they are (see [Service size](#service-size)) or the size
 of your database (see [Databases](#databases)): you set each service's size, the database grows as needed, and
@@ -153,7 +179,7 @@ memory = "1Gi"       # "<n>Mi" or "<n>Gi"
 - **Set these in the file, not in the Google Cloud console.** Every deploy applies the file (or the defaults),
   so a change made only in the console is replaced by the next deploy.
 - A file with an unknown key or a value outside these ranges fails the deploy before anything changes, and the
-  workflow log names the file.
+  commit check names the file.
 
 ## Databases
 
