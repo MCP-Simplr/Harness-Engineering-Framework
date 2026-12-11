@@ -107,7 +107,6 @@ cheapest setup; see [Service size](#service-size) to change it. `<name>_app` fro
 | | Starter | Growth (coming soon) | Pro (coming soon) |
 |---|---|---|---|
 | Deploys per day | 5 | 30 | 100 |
-| Database (created when your code has tables) | 10 GB | 20 GB | 40 GB, larger machine |
 
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
@@ -116,8 +115,9 @@ A deploy is refused, and the workflow log says why, when:
 - the day's deploy limit is used up, or
 - a `deploy.toml` has an unknown key or a value outside the allowed ranges (see [Service size](#service-size)).
 
-No plan limits how many services you host or how big they are: you set that per service, and Google bills you
-for it. A deploy that runs longer than 40 minutes is stopped and reported as taking too long.
+No plan limits how many services you host, how big they are (see [Service size](#service-size)) or the size
+of your database (see [Databases](#databases)): you set each service's size, the database grows as needed, and
+Google bills you for both. A deploy that runs longer than 40 minutes is stopped and reported as taking too long.
 
 There's no limit on requests. Services scale to zero when idle, and Google bills your billing account for
 what they use, under Google's own pricing (including any free tier it offers). The budget alert defaults to
@@ -162,8 +162,11 @@ creates a Postgres (Cloud SQL) database in your Google Cloud project and gives t
 `DATABASE_URL`. Leave `DATABASE_URL` out of your GitHub Secrets for this (the deploy log then notes it
 wasn't copied; that's expected). Google bills the database to you: even the smallest costs more a
 month than the Starter plan, and it will pass the default budget alert of 10 a month, so raise that.
-Upgrading grows the database; downgrading never shrinks or deletes it (delete it yourself in the
-Google Cloud console if you no longer need it).
+Every plan gets the same database: the smallest machine (db-f1-micro) with a 10 GB disk to start. Its
+storage grows automatically as it fills, and Google bills you for the space it uses. A disk that has grown
+can't shrink again. To change the machine or disk, or to turn off automatic growth, use the Google Cloud
+console: a deploy never changes the database's machine, disk or growth setting, and never deletes it (delete
+it yourself in the console if you no longer need it).
 
 To use your own Postgres database instead, add its connection string as the `DATABASE_URL` Secret
 before the first deploy that has tables: then none is created.
