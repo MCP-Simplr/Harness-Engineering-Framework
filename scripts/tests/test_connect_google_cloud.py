@@ -116,6 +116,7 @@ def test_connects_a_new_project(fake):
     # The owner is told there's nothing to copy (the values stay printed for an older workflow);
     # mcp-simplr gets them with the code.
     assert "nothing to copy into GitHub" in result.stdout
+    assert "Did the setup script end with Connected?" in result.stdout  # #379: the owner confirms on the dashboard
     assert f"MCP_SIMPLR_GCP_PROJECT={PROJECT}" in result.stdout
     connected = [call for call in calls if "/v1/deploy/connected" in call][0]
     body = json.loads(connected.split(" ", 2)[2])

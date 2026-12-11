@@ -47,7 +47,8 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    the agent should never ask for it.
 3. You connect GitHub from the project (steps 1.2-1.3 below), then send the agent the message the page shows.
 4. The agent walks you through connecting Google Cloud (step 1.5): you run the script in Cloud Shell and
-   approve it there. Then you, or the agent with your OK, add the Secrets (step 2).
+   approve it there, then confirm the connection on the project page yourself (step 1.6). Then you, or the
+   agent with your OK, add the Secrets (step 2).
 5. The agent pushes and reads the `mcp-simplr deploy` check on the commit (step 4) to see whether the deploy
    worked, and fixes what the message says if it didn't.
 
@@ -77,15 +78,22 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-6. There's nothing to copy into GitHub for Google Cloud. Each deploy first asks mcp-simplr which project to
+6. Reload the project page and answer **Did the setup script end with "Connected"?** Choose **Yes** only if
+   your own run printed `Connected`. If it showed an error, choose **No**, get a new code and run it again.
+   Deploys use the connection only after you confirm, so someone who got hold of your code can't point
+   your deploys at their own Google Cloud project.
+7. There's nothing to copy into GitHub for Google Cloud. Each deploy first asks mcp-simplr which project to
    use, with GitHub's proof of which repo and branch it runs for (`POST /v1/deploy/config`), and mcp-simplr
-   only answers for the repo you connected. Until GitHub and Google Cloud are both connected, a push ends
-   with a **Not deployed** notice in the workflow run that says what to do next; nothing fails.
+   only answers for the repo you connected. Until GitHub and Google Cloud are connected and you've confirmed
+   the connection, a push ends with a **Not deployed** notice in the workflow run that says what to do next;
+   nothing fails.
 
    Set up before this? If your repo has the three `MCP_SIMPLR_*` GitHub Variables, they keep working and win
    over asking mcp-simplr; you can leave them or delete them. An older `mcp-simplr-deploy.yml` (one with
    `if: vars.MCP_SIMPLR_GCP_PROJECT != ''`) still needs them; copy the current workflow and
-   `scripts/deploy_config.py` from this template to stop needing them.
+   `scripts/deploy_config.py` from this template to stop needing them. Either way, a project connected before
+   the confirmation step was added must still answer the question in step 6 once; until then its deploys are
+   refused with that reason.
 
 ## 2. Add your settings as GitHub Secrets
 
@@ -152,7 +160,7 @@ a few minutes, look at the **workflow run** for that commit (`gh run list --comm
 
 A deploy is refused, and the workflow log says why, when:
 - the project's plan is unpaid or cancelled,
-- Google Cloud isn't connected (or the access was removed),
+- Google Cloud isn't connected (or the access was removed), or you haven't confirmed the connection (step 1.6),
 - the repo isn't verified with GitHub (step 1.3), or
 - the day's deploy limit is used up.
 
