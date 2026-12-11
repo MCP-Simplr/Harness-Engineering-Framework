@@ -399,7 +399,7 @@ finish_connect() {
   api_post /v1/deploy/connected "$(json_object code "$CODE" project_id "$PROJECT" project_number "$PROJECT_NUMBER" \
     workload_identity_provider "$provider" settings_writer_email "$settings_writer")" >/dev/null
   say ""
-  say "Connected. On your mcp-simplr project page, reload and answer Yes to \"Did the setup script end with Connected?\"."
+  say "Connected. On your mcp-simplr project page, answer Yes to \"Did the setup script end with Connected?\"."
   say "Then push to main (or run the mcp-simplr deploy workflow) to deploy; there's nothing to copy into GitHub."
   say "Only an older deploy workflow (one with 'if: vars.MCP_SIMPLR_GCP_PROJECT') needs these as GitHub Variables:"
   say "  MCP_SIMPLR_GCP_PROJECT=$PROJECT"

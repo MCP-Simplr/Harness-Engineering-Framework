@@ -78,7 +78,7 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-6. Reload the project page and answer **Did the setup script end with "Connected"?** Choose **Yes** only if
+6. Go back to the project page (it shows the question by itself; reload it if you closed it) and answer **Did the setup script end with "Connected"?** Choose **Yes** only if
    your own run printed `Connected`. If it showed an error, choose **No**, get a new code and run it again.
    Deploys use the connection only after you confirm, so someone who got hold of your code can't point
    your deploys at their own Google Cloud project.
