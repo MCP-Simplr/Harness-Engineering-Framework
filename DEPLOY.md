@@ -113,7 +113,8 @@ A deploy is refused, and the workflow log says why, when:
 - Google Cloud isn't connected (or the access was removed),
 - the repo isn't verified with GitHub (step 1.3),
 - the day's deploy limit is used up, or
-- a `deploy.toml` has an unknown key or a value outside the allowed ranges (see [Service size](#service-size)).
+- a `deploy.toml` has an unknown key or a value outside the allowed ranges (see [Service size](#service-size)
+  and [Database machine](#database-machine)).
 
 No plan limits how many services you host, how big they are (see [Service size](#service-size)) or the size
 of your database (see [Databases](#databases)): you set each service's size, the database grows as needed, and
@@ -164,12 +165,41 @@ wasn't copied; that's expected). Google bills the database to you: even the smal
 month than the Starter plan, and it will pass the default budget alert of 10 a month, so raise that.
 Every plan gets the same database: the smallest machine (db-f1-micro) with a 10 GB disk to start. Its
 storage grows automatically as it fills, and Google bills you for the space it uses. A disk that has grown
-can't shrink again. To change the machine or disk, or to turn off automatic growth, use the Google Cloud
-console: a deploy never changes the database's machine, disk or growth setting, and never deletes it (delete
-it yourself in the console if you no longer need it).
+can't shrink again. A deploy never changes the database's disk or growth setting, and never deletes it
+(delete it yourself in the console if you no longer need it). To cap how far the disk grows, set a limit in
+the Google Cloud console (edit the database's storage settings) or run
+`gcloud beta sql instances patch db --project=<your project> --storage-auto-increase-limit=<GB>`.
 
 To use your own Postgres database instead, add its connection string as the `DATABASE_URL` Secret
 before the first deploy that has tables: then none is created.
+
+### Database machine
+
+The machine doesn't grow on its own. db-f1-micro has a shared CPU, about 0.6 GB of memory and room for about
+25 connections; a busy service outgrows it long before its disk. All the services in a repo share one
+database, so its machine is set once, in `deploy.toml` at the root of your repo (next to the `<name>_agent/`
+folders), not in a service's `backend/deploy.toml`:
+
+```toml
+[database]
+machine = "db-g1-small"   # db-f1-micro, db-g1-small or db-custom-<CPUs>-<MB>
+```
+
+- `db-f1-micro` and `db-g1-small` have a shared CPU. `db-custom-<CPUs>-<MB>` is a dedicated machine, for example
+  `db-custom-2-7680` (2 CPUs, 7.5 GB). CPUs: 1 or an even number up to 96. Memory: a multiple of 256 MB, at
+  least 3840, and from 0.9 GB to 6.5 GB per CPU. Bigger machines cost more; see Google's Cloud SQL pricing.
+- Without the file or the key, the first database gets db-f1-micro and a deploy never changes the machine
+  afterwards, so you can also change it in the Google Cloud console.
+- With the key, the first database gets that machine, and a deploy changes an existing database to it when it
+  differs. **Changing the machine restarts the database, which takes a few minutes**, and your services can't
+  reach it meanwhile.
+- **While the key is set, a machine change made in the console is undone by the next deploy.** Change the file
+  instead, or remove the key and use the console.
+- The key is skipped, with a note in the deploy log, when no service has a table file or you use your own
+  `DATABASE_URL`: nothing is created or changed.
+- Only `[database]` and `machine` are allowed in this file. A bad file fails the deploy before anything
+  changes, even when no database is used, and a `[database]` table in a service's `backend/deploy.toml` fails it
+  too.
 
 ## MCP servers
 
