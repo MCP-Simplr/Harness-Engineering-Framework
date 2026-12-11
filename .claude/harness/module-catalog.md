@@ -36,7 +36,11 @@ or docs.
 - Not signed in (or no account yet)? Read the integration docs at
   mcp-simplr.au directly — the examples there are copy-pasteable
   (curl / plain HTTP client).
-- Signed in to the `mcp-simplr` MCP server? Call `list_services`.
+- Signed in to the `mcp-simplr` MCP server? Call `list_services`, and
+  `get_setup_guide` for the step-by-step setup.
+- Need a new mcp-simplr project? Agree a name and plan with the human, call
+  `prepare_project`, and give them the link it returns. They create it and
+  pay on the dashboard; you can't, and you never ask for the project key.
 
 ## What it is NOT a substitute for
 
