@@ -18,7 +18,7 @@
 #   6. creates the image store, keeping at most the newest two images per service
 #   7. adds a monthly budget alert (default 10 in your billing currency), emailed to your billing admins
 #   8. gives mcp-simplr's deploy account the role `mcpSimplrDeployer` on THIS project only (listed below)
-#   9. tells mcp-simplr the project is connected; the dashboard then shows the 3 GitHub Variables
+#   9. tells mcp-simplr the project is connected; your repo's deploy workflow then finds it by itself
 #
 # Google bills you directly for what your services use. mcp-simplr's deploy account can build and deploy your
 # services (and make them public), delete removed services, old images and old setting versions, replace (never
@@ -399,8 +399,8 @@ finish_connect() {
   api_post /v1/deploy/connected "$(json_object code "$CODE" project_id "$PROJECT" project_number "$PROJECT_NUMBER" \
     workload_identity_provider "$provider" settings_writer_email "$settings_writer")" >/dev/null
   say ""
-  say "Connected. Add these as GitHub repo Variables (Settings > Secrets and variables > Actions > Variables);"
-  say "the dashboard shows them too:"
+  say "Connected. Push to main (or run the mcp-simplr deploy workflow) to deploy; there's nothing to copy into GitHub."
+  say "Only an older deploy workflow (one with 'if: vars.MCP_SIMPLR_GCP_PROJECT') needs these as GitHub Variables:"
   say "  MCP_SIMPLR_GCP_PROJECT=$PROJECT"
   say "  MCP_SIMPLR_WORKLOAD_IDENTITY_PROVIDER=$provider"
   say "  MCP_SIMPLR_SERVICE_ACCOUNT=$settings_writer"

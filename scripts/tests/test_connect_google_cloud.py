@@ -113,7 +113,9 @@ def test_connects_a_new_project(fake):
     # GitHub sign-in is limited to the registered repo on main.
     provider = gcloud_calls(calls, "iam workload-identity-pools providers create-oidc")[0]
     assert "assertion.repository_id=='42' && assertion.ref=='refs/heads/main'" in provider
-    # The owner is told the 3 Variables, and mcp-simplr gets them with the code.
+    # The owner is told there's nothing to copy (the values stay printed for an older workflow);
+    # mcp-simplr gets them with the code.
+    assert "nothing to copy into GitHub" in result.stdout
     assert f"MCP_SIMPLR_GCP_PROJECT={PROJECT}" in result.stdout
     connected = [call for call in calls if "/v1/deploy/connected" in call][0]
     body = json.loads(connected.split(" ", 2)[2])

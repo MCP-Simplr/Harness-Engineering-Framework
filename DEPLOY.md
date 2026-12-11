@@ -17,10 +17,11 @@ instead of overwriting. Delete the temporary folder, then commit and push.
 
 You don't need the whole template to deploy. Copy these into your repo:
 - [`.github/workflows/mcp-simplr-deploy.yml`](.github/workflows/mcp-simplr-deploy.yml)
+- [`scripts/deploy_config.py`](scripts/deploy_config.py)
 - [`scripts/sync_deploy_settings.py`](scripts/sync_deploy_settings.py)
 - [`scripts/layout/`](scripts/layout/)
 
-The workflow uses that script to copy your settings. Lay out each service like this:
+The workflow uses those scripts to find your Google Cloud project and copy your settings. Lay out each service like this:
 
 ```
 <name>_agent/
@@ -46,7 +47,7 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    the agent should never ask for it.
 3. You connect GitHub from the project (steps 1.2-1.3 below), then send the agent the message the page shows.
 4. The agent walks you through connecting Google Cloud (step 1.5): you run the script in Cloud Shell and
-   approve it there. Then you, or the agent with your OK, add the Variables and Secrets (steps 1.6 and 2).
+   approve it there. Then you, or the agent with your OK, add the Secrets (step 2).
 5. The agent pushes and reads the `mcp-simplr deploy` check on the commit (step 4) to see whether the deploy
    worked, and fixes what the message says if it didn't.
 
@@ -76,16 +77,15 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-6. The script, and then the dashboard, show three values. Add each one as a GitHub repo **Variable**
-   (repo **Settings → Secrets and variables → Actions → Variables → New repository variable**):
+6. There's nothing to copy into GitHub for Google Cloud. Each deploy first asks mcp-simplr which project to
+   use, with GitHub's proof of which repo and branch it runs for (`POST /v1/deploy/config`), and mcp-simplr
+   only answers for the repo you connected. Until GitHub and Google Cloud are both connected, a push ends
+   with a **Not deployed** notice in the workflow run that says what to do next; nothing fails.
 
-   | Variable | What it is |
-   |---|---|
-   | `MCP_SIMPLR_GCP_PROJECT` | your Google Cloud project for this repo |
-   | `MCP_SIMPLR_WORKLOAD_IDENTITY_PROVIDER` | lets this repo's workflow sign in without a stored key |
-   | `MCP_SIMPLR_SERVICE_ACCOUNT` | the account the workflow signs in as; it can create and update settings, never read them |
-
-   None of these is secret. Until they are set, the deploy workflow is skipped.
+   Set up before this? If your repo has the three `MCP_SIMPLR_*` GitHub Variables, they keep working and win
+   over asking mcp-simplr; you can leave them or delete them. An older `mcp-simplr-deploy.yml` (one with
+   `if: vars.MCP_SIMPLR_GCP_PROJECT != ''`) still needs them; copy the current workflow and
+   `scripts/deploy_config.py` from this template to stop needing them.
 
 ## 2. Add your settings as GitHub Secrets
 
