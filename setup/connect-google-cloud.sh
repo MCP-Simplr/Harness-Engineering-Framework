@@ -5,8 +5,10 @@
 #   bash setup/connect-google-cloud.sh --disconnect <gcp-project-id> # remove mcp-simplr's access
 #   options: --dry-run (print the changes instead of making them), --yes (don't ask to confirm)
 #
-# Run it in Cloud Shell (the dashboard's "Open in Cloud Shell" button) or anywhere gcloud is signed in
-# as you. Get the connect code from your project's page on the mcp-simplr dashboard.
+# Run it in Cloud Shell (the link your coding agent or the dashboard gives you), or on macOS, Linux or WSL where
+# gcloud is signed in as you. Git Bash on Windows isn't supported. Get the connect code from your coding agent
+# (connected to mcp-simplr) or your project's page on the mcp-simplr dashboard.
+# With several billing accounts, set BILLING_ACCOUNT=<id> to choose one without being asked.
 #
 # What it does, in your Google Cloud account, after showing you which repo it connects and asking:
 #   1. picks your billing account (asks if you have more than one)
@@ -18,7 +20,8 @@
 #   6. creates the image store, keeping at most the newest two images per service
 #   7. adds a monthly budget alert (default 10 in your billing currency), emailed to your billing admins
 #   8. gives mcp-simplr's deploy account the role `mcpSimplrDeployer` on THIS project only (listed below)
-#   9. tells mcp-simplr the project is connected; your repo's deploy workflow then finds it by itself
+#   9. tells mcp-simplr the project is connected and prints its project number, which you check when you confirm the
+#      connection on the mcp-simplr page; your repo's deploy workflow then finds the project by itself
 #
 # Google bills you directly for what your services use. mcp-simplr's deploy account can build and deploy your
 # services (and make them public), delete removed services, old images and old setting versions, replace (never
@@ -174,6 +177,16 @@ confirm() {
 
 # ---------------------------------------------------------------------------------------------------------
 
+# The Google account gcloud uses, "" if none is signed in.
+signed_in_account() {
+  local account
+  account=$(gcloud config get-value account 2>/dev/null || true)
+  if [[ -z "$account" || "$account" == "(unset)" ]]; then
+    account=$(gcloud auth list --filter=status:ACTIVE --format="value(account)" 2>/dev/null || true)
+  fi
+  printf '%s' "$account"
+}
+
 start_connect() {
   step "Checking your connect code with mcp-simplr"
   local response
@@ -187,12 +200,13 @@ start_connect() {
   matches '[1-9][0-9]{0,19}' "$REPOSITORY_ID" || die "unexpected repository id from mcp-simplr"
   matches "$REPOSITORY_PATTERN" "$REPOSITORY" || die "unexpected repository name from mcp-simplr"
   matches '[a-z0-9][a-z0-9-]{0,62}' "$SLUG" || die "unexpected project name from mcp-simplr"
-  local account
-  account=$(gcloud config get-value account 2>/dev/null || true)
+  ACCOUNT=$(signed_in_account)
+  [[ -n "$ACCOUNT" ]] || die "no Google account is signed in. Run: gcloud auth login (no account yet? https://accounts.google.com/signup), then re-run this command. Nothing was changed."
   say "  This connects GitHub repo $REPOSITORY (mcp-simplr project \"$SLUG\")"
-  say "  to Google Cloud project $PROJECT, created in ${account:-the signed-in Google account}."
+  say "  to Google Cloud project $PROJECT, with your Google account $ACCOUNT."
   say "  Only that repo's workflow on main will be able to add settings, and mcp-simplr will deploy it there."
-  confirm "  Is this your repo, and do you want to continue?"
+  say "  Wrong Google account? Answer N, switch with: gcloud auth login, and re-run this command."
+  confirm "  Are this repo and this Google account yours, and do you want to continue?"
 }
 
 pick_billing_account() {
@@ -220,7 +234,8 @@ pick_billing_account() {
     for i in "${!lines[@]}"; do
       say "  $((i + 1))) ${lines[$i]//$'\t'/  }"
     done
-    read -r -p "Which billing account pays for this project? (number) " choice </dev/tty || die "no answer"
+    read -r -p "Which billing account pays for this project? (number) " choice </dev/tty \
+      || die "no answer; choose one from the list above and re-run with BILLING_ACCOUNT=<its id> in front of the command"
     if ! matches '[1-9][0-9]{0,3}' "$choice" || ((choice > ${#lines[@]})); then
       die "no billing account $choice"
     fi
@@ -230,12 +245,35 @@ pick_billing_account() {
   say "  Using $BILLING_ACCOUNT"
 }
 
+# The project id isn't secret, so someone else could create it first, label it and give your account access. Then this
+# script would set up THEIR project. The label proves nothing, so only go on if you are an Owner: Google makes someone
+# outside the project's organisation accept an invitation for that, so it can't be done behind your back.
+check_existing_project() {
+  local owners member is_owner=0 others=""
+  owners=$(gcloud projects get-iam-policy "$PROJECT" --flatten="bindings[].members" \
+    --filter="bindings.role=roles/owner" --format="value(bindings.members)" 2>/dev/null) || owners=""
+  while IFS= read -r member; do
+    member=$(printf '%s' "${member#*:}" | tr '[:upper:]' '[:lower:]' | tr -d '\r')
+    if [[ "$member" == "$(printf '%s' "$ACCOUNT" | tr '[:upper:]' '[:lower:]')" ]]; then
+      is_owner=1
+    elif [[ -n "$member" ]]; then
+      others="$others    $member"$'\n'
+    fi
+  done <<<"$owners"
+  [[ "$is_owner" == 1 ]] || die "$PROJECT already exists, but $ACCOUNT isn't an Owner of it. Nothing was changed. If you set it up with another Google account, switch with: gcloud auth login. Otherwise it may be someone else's project: don't use it, and email contact@mcp-simplr.au."
+  [[ -n "$others" ]] || return 0
+  say "  These accounts are Owners too, and can read the settings you deploy:"
+  printf '%s' "$others"
+  confirm "  Do you know and trust all of them?"
+}
+
 create_project() {
   step "Project $PROJECT"
   local label output
   if label=$(gcloud projects describe "$PROJECT" --format="value(labels.$MANAGED_LABEL)" 2>/dev/null); then
     [[ "$label" == "$MANAGED_VALUE" ]] || die "$PROJECT exists but isn't marked as an mcp-simplr project; stopping"
     say "  Already exists"
+    check_existing_project
   elif ! output=$(run gcloud projects create "$PROJECT" --name="mcp-simplr ${SLUG:0:19}" \
       --labels="$MANAGED_LABEL=$MANAGED_VALUE" 2>&1); then
     if [[ "$output" == *"already in use"* || "$output" == *"already exists"* || "$output" == *"ALREADY_EXISTS"* ]]; then
@@ -399,7 +437,9 @@ finish_connect() {
   api_post /v1/deploy/connected "$(json_object code "$CODE" project_id "$PROJECT" project_number "$PROJECT_NUMBER" \
     workload_identity_provider "$provider" settings_writer_email "$settings_writer")" >/dev/null
   say ""
-  say "Connected. On your mcp-simplr project page, answer Yes to \"Did the setup script end with Connected?\"."
+  say "Connected. Google Cloud project number: $PROJECT_NUMBER"
+  say "Now confirm it yourself: open the confirm link from your coding agent, or your project page on the mcp-simplr"
+  say "dashboard. Check that it shows the same project number, then answer Yes."
   say "Then push to main (or run the mcp-simplr deploy workflow) to deploy; there's nothing to copy into GitHub."
   say "Only an older deploy workflow (one with 'if: vars.MCP_SIMPLR_GCP_PROJECT') needs these as GitHub Variables:"
   say "  MCP_SIMPLR_GCP_PROJECT=$PROJECT"
@@ -458,7 +498,8 @@ main() {
   done
   [[ $# == 1 ]] || usage
   command -v gcloud >/dev/null || die "gcloud isn't installed; use Cloud Shell (https://shell.cloud.google.com)"
-  command -v python3 >/dev/null || die "python3 isn't installed"
+  # Run it: on Windows `python3` can be a stub that only opens the Microsoft Store.
+  python3 -c '' >/dev/null 2>&1 || die "python3 isn't installed; use Cloud Shell (https://shell.cloud.google.com)"
   if [[ "$mode" == disconnect ]]; then
     PROJECT="$1"
     matches "$PROJECT_PATTERN" "$PROJECT" || die "that isn't an mcp-simplr project id (mcps-...)"
@@ -466,7 +507,7 @@ main() {
     return
   fi
   CODE="$1"
-  matches "$CODE_PATTERN" "$CODE" || die "that doesn't look like a connect code (mcpc_...); copy it again from the dashboard"
+  matches "$CODE_PATTERN" "$CODE" || die "that doesn't look like a connect code (mcpc_...); copy it again from your coding agent or the dashboard"
   start_connect
   pick_billing_account
   create_project
