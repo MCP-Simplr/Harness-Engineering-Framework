@@ -283,7 +283,7 @@ def test_ends_with_the_project_number_to_check_on_the_confirm_page(fake):
     result, _ = fake("--yes", CODE)
     assert result.returncode == 0, result.stderr
     assert "Connected. Google Cloud project number: 123456789" in result.stdout
-    assert "confirm link" in result.stdout and "dashboard" in result.stdout
+    assert "confirm link from your coding agent" in result.stdout
 
 
 def test_a_failed_run_never_looks_connected(fake):

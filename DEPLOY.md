@@ -35,14 +35,15 @@ To also use the framework (agents, reviewer, human checkpoints), copy the files 
 This needs [just](https://github.com/casey/just#installation) and
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-### With a coding agent
+### How setup works
 
-Connect your coding agent to mcp-simplr's MCP server (the dashboard's Services tab shows how) and ask it to set
-you up. It can do most of the work, but the steps that pay, grant access or connect accounts stay yours:
+You set up with your coding agent (Claude Code, Cursor or similar). Connect it to mcp-simplr's MCP server (the
+dashboard's Services tab shows how) and ask it to set you up. It can do most of the work, but the steps that pay,
+grant access or connect accounts stay yours:
 
 1. The agent agrees a project name and plan with you, then calls the MCP tool `prepare_project`. It checks them
    and gives you a link. It creates nothing and charges nothing.
-2. You open the link. The New project form is filled in. Check the name and plan, then choose
+2. You open the link and sign in. Check the name and plan, add a card if you have none saved, then choose
    **Create and start ...**, which charges your card. Copy the project key yourself: it is shown once, and
    the agent should never ask for it.
 3. The agent gives you a GitHub link (`connect_github`). You sign in, choose the repo and go back to the agent.
@@ -58,20 +59,21 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
 
 ## 1. Pick a plan, link the repo, connect Google Cloud
 
-1. Sign in at [mcp-simplr.au](https://mcp-simplr.au), add a card, and create a project with a plan. Or let your
-   coding agent prepare it (see [With a coding agent](#with-a-coding-agent)).
-2. On the dashboard, open the project (**Edit/View project**), tick **Connect GitHub** under One-click
-   deployment and choose **Save**. You're sent to GitHub to sign in; you need push (or admin) access to the repo.
-   If the **MCP-Simplr GitHub App** isn't installed on the repo yet, GitHub asks you to install it. It can read
+These are the same steps as in [How setup works](#how-setup-works), with the details of what each one does.
+
+1. Sign up at [mcp-simplr.au](https://mcp-simplr.au) and connect your coding agent. Agree a project name and plan with it,
+   then create the project and pay on the page it links to.
+2. Ask your agent to connect GitHub and open its link. You're sent to GitHub to sign in; you need push
+   (or admin) access to the repo. If the **MCP-Simplr GitHub App** isn't installed on the repo yet, GitHub asks you to install it. It can read
    the repo's contents (never change them) and post each deploy's result as a check. mcp-simplr reads your code
    only through this App, with a short-lived token limited to this one repo.
-3. Pick your repo from the list the dashboard shows; you never type a repo name. mcp-simplr checks that you can
+3. Pick your repo from the list we show; you never type a repo name. mcp-simplr checks that you can
    push to the repo (or administer it) and that the App is installed on it. A deploy from a repo that isn't
-   verified is refused; if it later shows as not verified, connect GitHub again.
+   verified is refused; if it later shows as not verified, ask your agent for a new GitHub link.
 4. You need a Google account ([create one](https://accounts.google.com/signup)) and a Google Cloud billing account with a card
    ([create one](https://console.cloud.google.com/billing/create)).
-5. On the dashboard, click **Get connect code**, then **Open in Cloud Shell**. It opens Google Cloud Shell with
-   [`setup/connect-google-cloud.sh`](setup/connect-google-cloud.sh) and shows the command to paste, with
+5. Ask your agent to connect Google Cloud. It gives you a link that opens Google Cloud Shell with
+   [`setup/connect-google-cloud.sh`](setup/connect-google-cloud.sh), and the command to paste, with
    a one-time code. The script shows which repo it connects and asks before changing anything. It creates
    a project for this repo on your billing account, adds a budget alert that emails you, and gives
    mcp-simplr's deploy account one narrow role on that project only. That account can build and deploy
@@ -82,10 +84,9 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-6. Confirm the connection, only if your own run printed `Connected`: open the confirm link from your coding agent, or go
-   back to the project page (it shows the question by itself; reload it if you closed it). Check that the project
-   number it shows is the one the script printed, then answer **Yes**. If the script showed an error or the number is
-   different, choose **No**, get a new code and run it again.
+6. Confirm the connection, only if your own run printed `Connected`: open the confirm link from your coding agent.
+   Check that the project number it shows is the one the script printed, then answer **Yes**. If the script showed an error or the number is
+   different, choose **No**, ask your agent for a new code and run it again.
    Deploys use the connection only after you confirm, so someone who got hold of your code can't point
    your deploys at their own Google Cloud project.
 7. There's nothing to copy into GitHub for Google Cloud. Each deploy first asks mcp-simplr which project to
