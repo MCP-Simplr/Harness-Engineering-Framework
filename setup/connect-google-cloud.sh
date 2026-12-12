@@ -5,9 +5,9 @@
 #   bash setup/connect-google-cloud.sh --disconnect <gcp-project-id> # remove mcp-simplr's access
 #   options: --dry-run (print the changes instead of making them), --yes (don't ask to confirm)
 #
-# Run it in Cloud Shell (the link your coding agent or the dashboard gives you), or on macOS, Linux or WSL where
+# Run it in Cloud Shell (the link your coding agent gives you), or on macOS, Linux or WSL where
 # gcloud is signed in as you. Git Bash on Windows isn't supported. Get the connect code from your coding agent
-# (connected to mcp-simplr) or your project's page on the mcp-simplr dashboard.
+# (connected to mcp-simplr).
 # With several billing accounts, set BILLING_ACCOUNT=<id> to choose one without being asked.
 #
 # What it does, in your Google Cloud account, after showing you which repo it connects and asking:
@@ -438,8 +438,8 @@ finish_connect() {
     workload_identity_provider "$provider" settings_writer_email "$settings_writer")" >/dev/null
   say ""
   say "Connected. Google Cloud project number: $PROJECT_NUMBER"
-  say "Now confirm it yourself: open the confirm link from your coding agent, or your project page on the mcp-simplr"
-  say "dashboard. Check that it shows the same project number, then answer Yes."
+  say "Now confirm it yourself: open the confirm link from your coding agent."
+  say "Check that it shows the same project number, then answer Yes."
   say "Then push to main (or run the mcp-simplr deploy workflow) to deploy; there's nothing to copy into GitHub."
   say "Only an older deploy workflow (one with 'if: vars.MCP_SIMPLR_GCP_PROJECT') needs these as GitHub Variables:"
   say "  MCP_SIMPLR_GCP_PROJECT=$PROJECT"
@@ -507,7 +507,7 @@ main() {
     return
   fi
   CODE="$1"
-  matches "$CODE_PATTERN" "$CODE" || die "that doesn't look like a connect code (mcpc_...); copy it again from your coding agent or the dashboard"
+  matches "$CODE_PATTERN" "$CODE" || die "that doesn't look like a connect code (mcpc_...); copy it again from your coding agent"
   start_connect
   pick_billing_account
   create_project

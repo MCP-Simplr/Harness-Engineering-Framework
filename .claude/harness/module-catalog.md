@@ -40,7 +40,7 @@ or docs.
   `get_setup_guide` for the step-by-step setup.
 - Need a new mcp-simplr project? Agree a name and plan with the human, call
   `prepare_project`, and give them the link it returns. They create it and
-  pay on the dashboard; you can't, and you never ask for the project key.
+  pay on that link's page; you can't, and you never ask for the project key.
 
 ## What it is NOT a substitute for
 

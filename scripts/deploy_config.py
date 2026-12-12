@@ -111,7 +111,7 @@ def from_mcp_simplr(env: dict, fetch: Fetch) -> tuple[dict[str, str] | None, str
         raise ConfigError(f"mcp-simplr didn't answer (HTTP {status}): {reason}. {CONTACT}")
     if body.get("ready") is True:
         return checked(body, "mcp-simplr's answer"), ""
-    return None, one_line(body.get("message") or "This repo isn't connected yet; open your project on the dashboard.")
+    return None, one_line(body.get("message") or "This repo isn't connected yet; ask your coding agent to connect it.")
 
 
 def write_outputs(path: str, ready: bool, values: dict[str, str] | None) -> None:

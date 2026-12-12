@@ -11,8 +11,7 @@ with a card. If you don't have one, create it at
 
 ## Run the setup
 
-Copy the command with your connect code from your coding agent, or from your project's page on the mcp-simplr
-dashboard, and paste it into the terminal below. It looks like:
+Copy the command with your connect code from your coding agent and paste it into the terminal below. It looks like:
 
 ```bash
 bash setup/connect-google-cloud.sh -- mcpc_<your-code>
@@ -20,7 +19,7 @@ bash setup/connect-google-cloud.sh -- mcpc_<your-code>
 
 It shows which GitHub repo and Google account it connects and asks before changing anything; check that
 both are yours. The code works once and expires after about 30 minutes; if it does, get a new one from your
-coding agent or the dashboard. Want to see the changes first? Add `--dry-run` before the `--`.
+coding agent. Want to see the changes first? Add `--dry-run` before the `--`.
 
 ## What mcp-simplr can and can't do in this project
 
@@ -43,8 +42,7 @@ bash setup/connect-google-cloud.sh --disconnect <mcps-project-id>
 ## Done
 
 The script ends with `Connected` and your Google Cloud project number. Confirm the connection yourself: open the
-confirm link your coding agent gave you, or go back to your project page on the mcp-simplr dashboard (it shows the
-question by itself; reload it if you closed it). Check that the page shows the same project number, then answer **Yes**.
+confirm link your coding agent gave you. Check that the page shows the same project number, then answer **Yes**.
 
 Only confirm if this run, your own, printed `Connected`. Then push to `main` (or run the
 **mcp-simplr deploy** workflow) to deploy. There's nothing to copy into GitHub: the deploy asks mcp-simplr

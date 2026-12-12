@@ -2,7 +2,7 @@
 #
 # This workflow builds and deploys nothing itself. It only:
 #   0. asks mcp-simplr which Google Cloud project this repo deploys to (scripts/deploy_config.py). If the repo
-#      isn't connected yet it stops here with a notice saying what to do on the dashboard,
+#      isn't connected yet it stops here with a notice saying what to ask your coding agent,
 #   1. signs in to that project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
 #   2. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
 #      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
