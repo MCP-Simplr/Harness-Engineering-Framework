@@ -5,21 +5,22 @@ mcp-simplr deploy your `_agent` services into it. It takes about two minutes and
 
 ## Before you start
 
-You need a Google Cloud billing account with a card. If you don't have one, create it at
+You need a Google account ([create one](https://accounts.google.com/signup)) and a Google Cloud billing account
+with a card. If you don't have one, create it at
 [console.cloud.google.com/billing/create](https://console.cloud.google.com/billing/create), then come back.
 
 ## Run the setup
 
-Copy the command with your connect code from your project's page on the mcp-simplr dashboard and paste it
-into the terminal below. It looks like:
+Copy the command with your connect code from your coding agent, or from your project's page on the mcp-simplr
+dashboard, and paste it into the terminal below. It looks like:
 
 ```bash
 bash setup/connect-google-cloud.sh -- mcpc_<your-code>
 ```
 
 It shows which GitHub repo and Google account it connects and asks before changing anything; check that
-the repo is yours. The code works once and expires after about 30 minutes; get a new one from the dashboard
-if it does. Want to see the changes first? Add `--dry-run` before the `--`.
+both are yours. The code works once and expires after about 30 minutes; if it does, get a new one from your
+coding agent or the dashboard. Want to see the changes first? Add `--dry-run` before the `--`.
 
 ## What mcp-simplr can and can't do in this project
 
@@ -41,8 +42,10 @@ bash setup/connect-google-cloud.sh --disconnect <mcps-project-id>
 
 ## Done
 
-Go back to your project page on the mcp-simplr dashboard (it shows the question by itself; reload it if
-you closed it) and answer **Did the setup script end with
-"Connected"?** with **Yes** (only if this run printed `Connected`). Then push to `main` (or run the
+The script ends with `Connected` and your Google Cloud project number. Confirm the connection yourself: open the
+confirm link your coding agent gave you, or go back to your project page on the mcp-simplr dashboard (it shows the
+question by itself; reload it if you closed it). Check that the page shows the same project number, then answer **Yes**.
+
+Only confirm if this run, your own, printed `Connected`. Then push to `main` (or run the
 **mcp-simplr deploy** workflow) to deploy. There's nothing to copy into GitHub: the deploy asks mcp-simplr
 which Google Cloud project to use.

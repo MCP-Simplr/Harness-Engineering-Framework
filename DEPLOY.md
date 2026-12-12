@@ -45,10 +45,14 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
 2. You open the link. The New project form is filled in. Check the name and plan, then choose
    **Create and start ...**, which charges your card. Copy the project key yourself: it is shown once, and
    the agent should never ask for it.
-3. You connect GitHub from the project (steps 1.2-1.3 below), then send the agent the message the page shows.
-4. The agent walks you through connecting Google Cloud (step 1.5): you run the script in Cloud Shell and
-   approve it there, then confirm the connection on the project page yourself (step 1.6). Then you, or the
-   agent with your OK, add the Secrets (step 2).
+3. The agent gives you a GitHub link (`connect_github`). You sign in, choose the repo and go back to the agent.
+4. The agent gives you a Cloud Shell link and a command with a one-time code (`connect_google_cloud`). You run it
+   and approve it there. When it ends with `Connected`, open the confirm link the agent gave you, check that the
+   project number matches the one the script printed, and answer **Yes**. Only you can confirm, never the agent.
+   Then you, or the agent with your OK, add the Secrets (step 2).
+
+   On macOS, Linux or WSL, with `gcloud` signed in as you, the agent can run the script for you: it
+   must show you the `--dry-run` output and get your OK first. Git Bash on Windows isn't supported.
 5. The agent pushes and reads the `mcp-simplr deploy` check on the commit (step 4) to see whether the deploy
    worked, and fixes what the message says if it didn't.
 
@@ -64,7 +68,7 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
 3. Pick your repo from the list the dashboard shows; you never type a repo name. mcp-simplr checks that you can
    push to the repo (or administer it) and that the App is installed on it. A deploy from a repo that isn't
    verified is refused; if it later shows as not verified, connect GitHub again.
-4. You need a Google account and a Google Cloud billing account with a card
+4. You need a Google account ([create one](https://accounts.google.com/signup)) and a Google Cloud billing account with a card
    ([create one](https://console.cloud.google.com/billing/create)).
 5. On the dashboard, click **Get connect code**, then **Open in Cloud Shell**. It opens Google Cloud Shell with
    [`setup/connect-google-cloud.sh`](setup/connect-google-cloud.sh) and shows the command to paste, with
@@ -78,8 +82,10 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    services' account, which does read your settings and use your database, so, as with any host, you
    trust mcp-simplr with them. `--disconnect` removes the access (your services keep running). Add
    `--dry-run` to see the changes first.
-6. Go back to the project page (it shows the question by itself; reload it if you closed it) and answer **Did the setup script end with "Connected"?** Choose **Yes** only if
-   your own run printed `Connected`. If it showed an error, choose **No**, get a new code and run it again.
+6. Confirm the connection, only if your own run printed `Connected`: open the confirm link from your coding agent, or go
+   back to the project page (it shows the question by itself; reload it if you closed it). Check that the project
+   number it shows is the one the script printed, then answer **Yes**. If the script showed an error or the number is
+   different, choose **No**, get a new code and run it again.
    Deploys use the connection only after you confirm, so someone who got hold of your code can't point
    your deploys at their own Google Cloud project.
 7. There's nothing to copy into GitHub for Google Cloud. Each deploy first asks mcp-simplr which project to
@@ -92,7 +98,7 @@ you up. It can do most of the work, but the steps that pay, grant access or conn
    over asking mcp-simplr; you can leave them or delete them. An older `mcp-simplr-deploy.yml` (one with
    `if: vars.MCP_SIMPLR_GCP_PROJECT != ''`) still needs them; copy the current workflow and
    `scripts/deploy_config.py` from this template to stop needing them. Either way, a project connected before
-   the confirmation step was added must still answer the question in step 6 once; until then its deploys are
+   the confirmation step was added must still be confirmed once (step 6); until then its deploys are
    refused with that reason.
 
 ## 2. Add your settings as GitHub Secrets

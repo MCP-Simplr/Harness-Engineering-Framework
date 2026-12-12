@@ -33,11 +33,13 @@ case "$args" in
   "projects describe"*"labels.managed-by"*)
     [[ -n "${FAKE_LABEL:-}" ]] || exit 1; echo "$FAKE_LABEL" ;;
   "projects describe"*"projectNumber"*) echo 123456789 ;;
+  "projects get-iam-policy"*) [[ "${FAKE_OWNERS-x}" != fails ]] || exit 1; printf '%b' "${FAKE_OWNERS-user:owner@example.com\\n}" ;;
   "billing accounts list"*) printf '%b' "${FAKE_BILLING:-}" ;;
   "billing accounts describe"*) echo AUD ;;
   "billing budgets list"*) echo "${FAKE_BUDGET:-}" ;;
   "billing budgets create"*) [[ -z "${FAKE_BUDGET_FAILS:-}" ]] || exit 1 ;;
-  "config get-value account"*) echo owner@example.com ;;
+  "config get-value account"*) echo "${FAKE_ACCOUNT-owner@example.com}" ;;
+  "auth list"*) echo "${FAKE_ACTIVE_ACCOUNT:-}" ;;
   "projects create"*)
     if [[ -n "${FAKE_ID_TAKEN:-}" ]]; then echo "ERROR: The project ID you specified is already in use by another project." >&2; exit 1; fi ;;
   *"remove-iam-policy-binding"*)
@@ -61,7 +63,7 @@ done
 printf 'curl %s %s\n' "$url" "$data" >>"$FAKE_LOG"
 case "$url" in
   */v1/deploy/connect/start) printf '%s\n%s' "${FAKE_START_BODY}" "${FAKE_START_STATUS:-200}" ;;
-  */v1/deploy/connected) printf '{}\n%s' "${FAKE_CONNECTED_STATUS:-200}" ;;
+  */v1/deploy/connected) printf '%s\n%s' "${FAKE_CONNECTED_BODY-{\}}" "${FAKE_CONNECTED_STATUS:-200}" ;;
   *) printf 'not found\n404' ;;
 esac
 """
@@ -116,7 +118,7 @@ def test_connects_a_new_project(fake):
     # The owner is told there's nothing to copy (the values stay printed for an older workflow);
     # mcp-simplr gets them with the code.
     assert "nothing to copy into GitHub" in result.stdout
-    assert "Did the setup script end with Connected?" in result.stdout  # #379: the owner confirms on the dashboard
+    assert "Now confirm it yourself" in result.stdout  # #379: only the owner confirms, on the mcp-simplr page
     assert f"MCP_SIMPLR_GCP_PROJECT={PROJECT}" in result.stdout
     connected = [call for call in calls if "/v1/deploy/connected" in call][0]
     body = json.loads(connected.split(" ", 2)[2])
@@ -275,3 +277,70 @@ def test_disconnect_fails_loudly_on_other_errors(fake):
     assert result.returncode != 0
     assert "may still have access" in result.stderr
     assert "can no longer deploy" not in result.stdout
+
+
+def test_ends_with_the_project_number_to_check_on_the_confirm_page(fake):
+    result, _ = fake("--yes", CODE)
+    assert result.returncode == 0, result.stderr
+    assert "Connected. Google Cloud project number: 123456789" in result.stdout
+    assert "confirm link" in result.stdout and "dashboard" in result.stdout
+
+
+def test_a_failed_run_never_looks_connected(fake):
+    """#379: someone else used the leaked code first."""
+    result, _ = fake("--yes", CODE, FAKE_CONNECTED_STATUS="404",
+                     FAKE_CONNECTED_BODY=json.dumps({"detail": "Unknown connect code."}))
+    assert result.returncode != 0
+    assert "Unknown connect code." in result.stderr
+    assert "Connected" not in result.stdout
+
+
+@pytest.mark.parametrize("account", ["", "(unset)"])
+def test_no_signed_in_google_account_stops_before_any_change(fake, account):
+    result, calls = fake("--yes", CODE, FAKE_ACCOUNT=account)
+    assert result.returncode != 0
+    assert "gcloud auth login" in result.stderr and "accounts.google.com/signup" in result.stderr
+    assert not gcloud_calls(calls, "projects create")
+
+
+def test_shows_the_account_it_will_use(fake):
+    result, _ = fake("--dry-run", CODE, FAKE_ACCOUNT="", FAKE_ACTIVE_ACCOUNT="active@example.com")
+    assert result.returncode == 0, result.stderr
+    assert "active@example.com" in result.stdout and "Wrong Google account?" in result.stdout
+
+
+def test_several_billing_accounts_need_a_choice(fake):
+    two = "0123AB-4567CD-89EF01\\tMine\\nAAAAAA-BBBBBB-CCCCCC\\tWork\\n"
+    result, calls = fake("--yes", CODE, FAKE_BILLING=two)
+    assert result.returncode != 0
+    assert "BILLING_ACCOUNT=" in result.stderr and "AAAAAA-BBBBBB-CCCCCC" in result.stdout
+    assert not gcloud_calls(calls, "projects create")
+
+    result, calls = fake("--yes", CODE, FAKE_BILLING=two, BILLING_ACCOUNT="AAAAAA-BBBBBB-CCCCCC")
+    assert result.returncode == 0, result.stderr
+    assert gcloud_calls(calls, f"billing projects link {PROJECT} --billing-account=AAAAAA-BBBBBB-CCCCCC")
+
+
+@pytest.mark.parametrize("owners", ["user:attacker@example.com\\n", "user:notowner@example.com\\n", "", "fails"])
+def test_someone_elses_project_with_our_id_and_label_is_refused(fake, owners):
+    """#391: someone creates the id first, labels it and gives the owner's account access; it must not be used."""
+    result, calls = fake("--yes", CODE, FAKE_LABEL="mcp-simplr", FAKE_OWNERS=owners)
+    assert result.returncode != 0
+    assert "isn't an Owner of it. Nothing was changed." in result.stderr
+    assert "Connected" not in result.stdout
+    for change in ("billing projects link", "services enable", "projects add-iam-policy-binding"):
+        assert not gcloud_calls(calls, change)
+
+
+def test_your_own_existing_project_is_reused(fake):
+    result, calls = fake("--yes", CODE, FAKE_LABEL="mcp-simplr", FAKE_OWNERS="user:Owner@Example.com\\n")
+    assert result.returncode == 0, result.stderr
+    assert not gcloud_calls(calls, "projects create")
+    assert "Owners too" not in result.stdout
+
+
+def test_other_owners_of_an_existing_project_are_shown(fake):
+    both = "user:owner@example.com\\nuser:colleague@example.com\\n"
+    result, _ = fake("--dry-run", CODE, FAKE_LABEL="mcp-simplr", FAKE_OWNERS=both)
+    assert result.returncode == 0, result.stderr
+    assert "Owners too" in result.stdout and "colleague@example.com" in result.stdout
