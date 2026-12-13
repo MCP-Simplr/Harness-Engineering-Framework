@@ -10,12 +10,23 @@ the `DATABASE_URL` setting.
 #{/db}
 #{mcp}
 Is an MCP server: Streamable HTTP at `/mcp` (`backend/services/mcp/mcp_server.py`, add tools in
-`_register_tools`). Customers sign in through mcp-simplr; `McpAuthGate` checks every `/mcp` request with
-mcp-simplr's `/v1/auth-service/verify` (`SIMPLR_PROJECT_KEY`) and leaves the user in `request.state`.
-`/.well-known/oauth-protected-resource` names `MCP_SIMPLR_PUBLIC_URL` (set by the mcp-simplr deploy) or,
-without it, this server's own address. See `DEPLOY.md`, "MCP servers".
+`_register_tools`).
 #{/mcp}
 
+#{mcp}
+## Authentication
+
+OAuth 2.1-style sign-in (authorization code with PKCE), hosted by mcp-simplr. This service has no login,
+passwords or token validation of its own.
+
+- `McpAuthGate` sends each `/mcp` request's bearer token to mcp-simplr to verify, using `SIMPLR_PROJECT_KEY`.
+- Verified: the user is in `request.state.simplr_user`. Otherwise 401 (sign in), 403 (not subscribed) or
+  503 (couldn't check, the project key is missing or rejected, or your mcp-simplr plan isn't active).
+- Clients find the sign-in server through `/.well-known/oauth-protected-resource`.
+- Sign-in server's current capabilities: https://api.mcp-simplr.au/.well-known/oauth-authorization-server.
+  Check there rather than copying them here. Deploy setup: `DEPLOY.md`, "MCP servers".
+
+#{/mcp}
 ## Commands
 
 - `just run-agent {{name}}`: run locally on http://localhost:8000 (copy `backend/.env.example` to `backend/.env` first)
@@ -36,8 +47,8 @@ Add a setting in three places, in this order: a field in `backend/config.py`, th
 - The MCP session manager can start only once per process, so tests share one started `TestClient` per
   module (see `tests/endpoints/mcp/test_mcp.py`).
 - Tool arguments come from an AI client: treat them as untrusted input.
-- `McpAuthGate` checks `/mcp` only: a route added to the MCP app some other way (e.g. `@mcp.custom_route`)
-  is not signed in. Add HTTP routes in `endpoints/` instead.
+- `McpAuthGate` checks `/mcp` only. Every other route is public, including those in `endpoints/`: add a
+  sign-in check to any new route that needs one.
 - `main.py` sets `app.router.lifespan_context` to the MCP server's lifespan. To add your own startup work,
   wrap it there rather than passing `lifespan=` to `FastAPI(...)`, which would be replaced.
 #{/mcp}
