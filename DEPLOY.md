@@ -39,7 +39,13 @@ This needs [just](https://github.com/casey/just#installation) and
 
 You set up with your coding agent (Claude Code, Cursor or similar). Connect it to mcp-simplr's MCP server (the
 dashboard's Services tab shows how) and ask it to set you up. It can do most of the work, but the steps that pay,
-grant access or connect accounts stay yours:
+grant access or connect accounts stay yours.
+
+You need an mcp-simplr account and a payment card, a GitHub account that can push to the repo, and a Google account
+with a Google Cloud billing account. You don't have to be signed in anywhere first: each page asks.
+
+After each link, tell the agent when you're done. It checks with the MCP tool `get_project_setup`, which shows what is
+done and what comes next. You can stop at any point and carry on later in a new chat.
 
 1. The agent agrees a project name and plan with you, then calls the MCP tool `prepare_project`. It checks them
    and gives you a link. It creates nothing and charges nothing.
@@ -50,7 +56,8 @@ grant access or connect accounts stay yours:
 4. The agent gives you a Cloud Shell link and a command with a one-time code (`connect_google_cloud`). You run it
    and approve it there. When it ends with `Connected`, open the confirm link the agent gave you, check that the
    project number matches the one the script printed, and answer **Yes**. Only you can confirm, never the agent.
-   Then you, or the agent with your OK, add the Secrets (step 2).
+   Then you, or the agent with your OK, add the Secrets (step 2). Add the project key, `SIMPLR_PROJECT_KEY`, yourself:
+   run `gh secret set SIMPLR_PROJECT_KEY` in your own terminal, or add it on GitHub if you don't use `gh`.
 
    On macOS, Linux or WSL, with `gcloud` signed in as you, the agent can run the script for you: it
    must show you the `--dry-run` output and get your OK first. Git Bash on Windows isn't supported.
