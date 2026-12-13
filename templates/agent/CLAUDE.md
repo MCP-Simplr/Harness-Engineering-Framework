@@ -47,8 +47,8 @@ Add a setting in three places, in this order: a field in `backend/config.py`, th
 - The MCP session manager can start only once per process, so tests share one started `TestClient` per
   module (see `tests/endpoints/mcp/test_mcp.py`).
 - Tool arguments come from an AI client: treat them as untrusted input.
-- `McpAuthGate` checks `/mcp` only. Every other route is public, including those in `endpoints/`: add a
-  sign-in check to any new route that needs one.
+- `McpAuthGate` checks `/mcp` only. Routes in `endpoints/` are public: add a sign-in check to any new route
+  that needs one. Any other path gets a 404 from the gate, so add routes there, not on the MCP server.
 - `main.py` sets `app.router.lifespan_context` to the MCP server's lifespan. To add your own startup work,
   wrap it there rather than passing `lifespan=` to `FastAPI(...)`, which would be replaced.
 #{/mcp}

@@ -90,5 +90,22 @@ def test_a_signed_in_tool_call_streams_its_answer(client, verify_as):
     assert message["result"]["structuredContent"] == USER.model_dump()
 
 
+# The MCP app's own route also matches "/mcp\n", so such a path must never get past the sign-in check.
+@pytest.mark.parametrize("path", ["/mcp%0A", "/mcp%0D%0A", "/elsewhere", "/mcp/more", "//mcp"])
+def test_any_other_path_never_reaches_the_mcp_app(client, verify_as, path):
+    tokens = verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
+    response = client.post(f"http://testserver{path}", json=WHOAMI_CALL, headers=MCP_HEADERS)
+
+    assert response.status_code == 404
+    assert tokens == []
+
+
+def test_a_trailing_slash_needs_sign_in_too(client, verify_as):
+    verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
+    response = client.post("/mcp/", json=WHOAMI_CALL, headers=MCP_HEADERS, follow_redirects=False)
+
+    assert response.status_code == 401
+
+
 def test_the_health_check_stays_open(client):
     assert client.get("/health").status_code == 200
