@@ -112,8 +112,9 @@ multi-agent sounds more sophisticated (see `swe-principles`: KISS).
   removes an unnecessary model decision point.
 - **Real worked example — mcp-simplr's `/mcp` server.** mcp-simplr
   (https://mcp-simplr.au, see `.claude/harness/module-catalog.md`) runs an
-  OAuth-protected MCP server exposing `list_services`, `get_setup_guide` and
-  `prepare_project`: three coarse-grained tools, one per distinct action, each
+  OAuth-protected MCP server exposing `list_services`, `get_setup_guide`,
+  `get_project_setup`, `prepare_project`, `connect_github` and
+  `connect_google_cloud`: coarse-grained tools, one per distinct action, each
   returning one complete answer (JSON, or the guide as markdown) rather than
   requiring the model to assemble one from several smaller calls. It also shows a human-approval boundary: no tool
   can start a paid plan or create a project. `prepare_project` only validates
