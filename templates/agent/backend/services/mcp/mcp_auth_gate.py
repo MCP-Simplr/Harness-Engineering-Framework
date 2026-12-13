@@ -1,5 +1,5 @@
-"""Sign-in check in front of /mcp: only users mcp-simplr verifies reach the MCP server."""
-from fastapi.responses import JSONResponse
+"""Sign-in check in front of the MCP app: only users mcp-simplr verifies reach it."""
+from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -9,6 +9,7 @@ from services.mcp.protected_resource import ProtectedResource
 from services.mcp.simplr_verifier import SimplrVerifier
 
 _BEARER_PREFIX = "bearer "
+_GATED_PATHS = frozenset({MCP_PATH, f"{MCP_PATH}/"})  # the MCP app redirects the trailing slash to MCP_PATH
 
 
 class McpAuthGate:
@@ -18,7 +19,9 @@ class McpAuthGate:
       which is how MCP clients find out where to sign in;
     - signed in but not subscribed to this service: 403;
     - mcp-simplr couldn't be asked: 503 (never let a caller through unchecked).
-    The verified user is left in request.state for tools. Other paths and non-HTTP traffic pass straight through.
+    The verified user is left in request.state for tools. Any other path gets a 404 and never reaches the MCP app:
+    Starlette's /mcp route also matches "/mcp\\n", so a path passed on unchecked could reach the tools.
+    Non-HTTP traffic passes straight through.
     """
 
     def __init__(self, app: ASGIApp, verifier: SimplrVerifier | None = None) -> None:
@@ -26,8 +29,11 @@ class McpAuthGate:
         self.verifier = verifier or SimplrVerifier()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or scope["path"] != MCP_PATH:
+        if scope["type"] != "http":
             await self.app(scope, receive, send)
+            return
+        if scope["path"] not in _GATED_PATHS:
+            await PlainTextResponse("Not Found", status_code=404)(scope, receive, send)
             return
         request = Request(scope)
         response = await self._check(request)
