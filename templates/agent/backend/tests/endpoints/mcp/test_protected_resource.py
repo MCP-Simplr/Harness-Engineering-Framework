@@ -19,8 +19,8 @@ def test_names_its_own_address_and_mcp_simplr(path):
 
 
 def test_names_the_public_url_when_deployed(monkeypatch):
-    monkeypatch.setattr(get_settings(), "mcp_simplr_public_url", "https://demo.mcp-simplr.au/mcp")
+    monkeypatch.setattr(get_settings(), "mcp_simplr_public_url", "https://mcp.example.com/mcp")
 
     response = TestClient(app).get("/.well-known/oauth-protected-resource")
 
-    assert response.json()["resource"] == "https://demo.mcp-simplr.au/mcp"
+    assert response.json()["resource"] == "https://mcp.example.com/mcp"

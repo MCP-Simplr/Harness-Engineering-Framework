@@ -9,9 +9,10 @@ from models.mcp import ProtectedResourceMetadata
 class ProtectedResource:
     """Customers' sign-ins are bound to the resource URL, so it must be the address clients connect to.
 
-    Deployed through mcp-simplr, that's MCP_SIMPLR_PUBLIC_URL (https://<name>.mcp-simplr.au/mcp): requests
-    arrive through mcp-simplr's gateway with this service's own run.app Host. Otherwise (locally, or deployed
-    some other way) it's this server's own address, from the request.
+    Deployed through mcp-simplr, that's MCP_SIMPLR_PUBLIC_URL: the service's run.app address, or the owner's own
+    domain (https://mcp.example.com/mcp), whose requests arrive through mcp-simplr's gateway with this service's
+    own run.app Host. Otherwise (locally, or deployed some other way) it's this server's own address, from the
+    request.
     """
 
     def resource(self, base_url: str) -> str:

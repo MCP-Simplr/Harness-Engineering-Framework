@@ -2,7 +2,7 @@ from config import get_settings
 from constants import MCP_SIMPLR_API_BASE
 from services.mcp.protected_resource import ProtectedResource
 
-PUBLIC_URL = "https://demo.mcp-simplr.au/mcp"
+PUBLIC_URL = "https://mcp.example.com/mcp"
 
 
 def test_falls_back_to_its_own_address():
@@ -20,4 +20,4 @@ def test_advertises_the_public_url_when_set(monkeypatch):
 
     assert metadata.resource == PUBLIC_URL
     assert metadata.authorization_servers == [MCP_SIMPLR_API_BASE]
-    assert service.metadata_url("https://ignored.run.app/") == "https://demo.mcp-simplr.au/.well-known/oauth-protected-resource/mcp"
+    assert service.metadata_url("https://ignored.run.app/") == "https://mcp.example.com/.well-known/oauth-protected-resource/mcp"

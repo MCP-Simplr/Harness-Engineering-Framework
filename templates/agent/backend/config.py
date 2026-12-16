@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 #{mcp}
     # Your mcp-simplr project key (simplr_owner_...): checks each caller's sign-in. Required to serve /mcp.
     simplr_project_key: SecretStr = SecretStr("")
-    # Set by the mcp-simplr deploy to your permanent https://<name>.mcp-simplr.au/mcp address. Leave it empty
+    # Set by the mcp-simplr deploy to your project's address (its run.app URL or your own domain). Leave it empty
     # locally: the server then names its own address.
     mcp_simplr_public_url: str = ""
 #{/mcp}
