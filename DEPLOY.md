@@ -274,14 +274,21 @@ sign in through mcp-simplr before any tool runs.
 
 - Add your mcp-simplr project key (shown once, when you created the project) as the `SIMPLR_PROJECT_KEY`
   Secret. Without it, `/mcp` answers 503.
-- Your project's first successful deploy gives it a permanent address, `https://<name>.mcp-simplr.au/mcp`.
-  Unless you've set your own MCP server URL, that address becomes it. The deploy sets
-  `MCP_SIMPLR_PUBLIC_URL` to your project's MCP server URL, and the server advertises it as its sign-in
-  resource. Don't add that one as a Secret.
-- Customers connect to that URL. Sign-ins are bound to it, so MCP clients won't sign in through the
-  service's own `run.app` address (`/health` still answers there).
-- Tool calls stream their answer with a keep-alive every 15 seconds, so slow tools work through the
-  permanent address. A request can take up to 5 minutes.
+- Your project's address is chosen when you create the project, and is fixed after that (to change it,
+  email us):
+  - **Google's address (default).** Your public service's own `https://<service>-<number>.<region>.run.app/mcp`,
+    filled in by the first successful deploy.
+  - **Your own domain.** For example `https://mcp.example.com/mcp`. The dashboard shows the DNS records to
+    add at your DNS provider; the domain becomes active after that. Traffic to it passes through
+    mcp-simplr's gateway.
+- The deploy sets `MCP_SIMPLR_PUBLIC_URL` to that address, and the server advertises it as its sign-in
+  resource. Don't add that one as a Secret. On Google's address the first deploy runs before the address
+  is known, so deploy a second time once it succeeds (your coding agent's `get_project_setup` says when).
+  On your own domain, customers can sign in once the dashboard shows the domain as active.
+- Customers connect to that URL, and sign-ins are bound to it. On your own domain, MCP clients won't sign
+  in through the service's `run.app` address (`/health` still answers there).
+- Tool calls stream their answer with a keep-alive every 15 seconds, so slow tools keep working. A request
+  can take up to 5 minutes.
 
 ## Help
 
