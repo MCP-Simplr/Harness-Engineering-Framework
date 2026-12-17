@@ -15,4 +15,10 @@ PROTECTED_RESOURCE_METADATA_PATH = "/.well-known/oauth-protected-resource"
 SSE_KEEPALIVE_SECONDS = 15
 # Where the sign-in check leaves the verified user for tools (request.state.<this>).
 SIGNED_IN_USER_STATE = "simplr_user"
+# ...and the token it verified, which the send_feedback tool passes on to mcp-simplr.
+SIGNED_IN_TOKEN_STATE = "simplr_user_token"
+# send_feedback files the customer's message as an issue in your GitHub repo, through mcp-simplr (DEPLOY.md).
+MCP_SIMPLR_FEEDBACK_PATH = "/v1/feedback-service/feedback"
+# mcp-simplr makes several GitHub calls per feedback, each with its own 10 s limit.
+MCP_SIMPLR_FEEDBACK_TIMEOUT_SECONDS = 45
 #{/mcp}
