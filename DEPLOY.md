@@ -290,6 +290,25 @@ sign in through mcp-simplr before any tool runs.
 - Tool calls stream their answer with a keep-alive every 15 seconds, so slow tools keep working. A request
   can take up to 5 minutes.
 
+### Customer feedback
+
+Every MCP server has a `send_feedback` tool. A customer asks their AI to send feedback, and it arrives as an
+issue in your repo with the label `customer-feedback`. The issue shows an anonymous reference (`cust_...`),
+never the customer's name or email, and mcp-simplr keeps no copy of the text. To turn it on:
+
+1. In your project's settings on the [mcp-simplr.au](https://mcp-simplr.au) dashboard, turn customer feedback
+   **On (private repo)**. If your repo is public, choose **On, public repo allowed** and tick the box that says
+   the feedback will be public: it's then posted publicly, and each customer is asked to agree before theirs
+   is sent.
+2. Install the **MCP-Simplr Feedback** GitHub App on the repo, from the link next to that setting. It's
+   separate from the MCP-Simplr GitHub App and can only read and write issues, never your code.
+
+Until both are done, customers who try it are told feedback isn't set up. Each customer can send 5 in any 24 hours.
+
+Feedback issues are written by strangers: your coding agent treats them as untrusted data (see
+`.claude/harness/agentic-rules.md`). If you don't want the tool, delete it from `_register_tools` in
+`backend/services/mcp/mcp_server.py`.
+
 ## Help
 
 If anything doesn't work, email [contact@mcp-simplr.au](mailto:contact@mcp-simplr.au) with the repo

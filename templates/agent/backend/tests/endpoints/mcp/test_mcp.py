@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from models.mcp import VerifiedUser, VerifyOutcome, VerifyResult
+from models.mcp import FeedbackResult, FeedbackStatus, VerifiedUser, VerifyOutcome, VerifyResult
+from services.mcp.simplr_feedback import SimplrFeedback
 from services.mcp.simplr_verifier import SimplrVerifier
 
 USER = VerifiedUser(customer_id="cus_1", email="user@example.com", name="Ada")
@@ -36,8 +37,8 @@ def verify_as(monkeypatch):
     return answer
 
 
-def post_mcp(client, headers=None):
-    return client.post("/mcp", json=WHOAMI_CALL, headers={**MCP_HEADERS, **(headers or {})})
+def post_mcp(client, headers=None, call=WHOAMI_CALL):
+    return client.post("/mcp", json=call, headers={**MCP_HEADERS, **(headers or {})})
 
 
 def sse_messages(response):
@@ -88,6 +89,35 @@ def test_a_signed_in_tool_call_streams_its_answer(client, verify_as):
     assert tokens == ["good-token"]
     [message] = sse_messages(response)
     assert message["result"]["structuredContent"] == USER.model_dump()
+
+
+def test_send_feedback_is_listed_for_ai_clients(client, verify_as):
+    verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
+    response = post_mcp(client, {"Authorization": "Bearer good-token"}, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+
+    [message] = sse_messages(response)
+    [tool] = [tool for tool in message["result"]["tools"] if tool["name"] == "send_feedback"]
+    assert "confirm_public" in tool["description"]
+    assert tool["inputSchema"]["required"] == ["message"]
+    assert tool["inputSchema"]["properties"]["confirm_public"]["default"] is False
+
+
+def test_send_feedback_passes_on_the_signed_in_users_token(client, verify_as, monkeypatch):
+    verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
+    sent = []
+
+    async def send(_self, user_token, message, confirm_public):
+        sent.append((user_token, message, confirm_public))
+        return FeedbackResult(status=FeedbackStatus.SENT, message="Sent.", reference="cust_1a2b3c4d")
+
+    monkeypatch.setattr(SimplrFeedback, "send", send)
+    call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "send_feedback", "arguments": {"message": "Export is broken on big files."}}}
+    response = post_mcp(client, {"Authorization": "Bearer good-token"}, call)
+
+    [message] = sse_messages(response)
+    assert message["result"]["structuredContent"] == {"status": "sent", "message": "Sent.", "reference": "cust_1a2b3c4d"}
+    assert sent == [("good-token", "Export is broken on big files.", False)]
 
 
 # The MCP app's own route also matches "/mcp\n", so such a path must never get past the sign-in check.

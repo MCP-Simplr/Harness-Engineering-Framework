@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from constants import MCP_PATH, SIGNED_IN_USER_STATE
+from constants import MCP_PATH, SIGNED_IN_TOKEN_STATE, SIGNED_IN_USER_STATE
 from models.mcp import VerifyOutcome
 from services.mcp.protected_resource import ProtectedResource
 from services.mcp.simplr_verifier import SimplrVerifier
@@ -19,7 +19,7 @@ class McpAuthGate:
       which is how MCP clients find out where to sign in;
     - signed in but not subscribed to this service: 403;
     - mcp-simplr couldn't be asked: 503 (never let a caller through unchecked).
-    The verified user is left in request.state for tools. Any other path gets a 404 and never reaches the MCP app:
+    The verified user and their token are left in request.state for tools. Any other path gets a 404 and never reaches the MCP app:
     Starlette's /mcp route also matches "/mcp\\n", so a path passed on unchecked could reach the tools.
     Non-HTTP traffic passes straight through.
     """
@@ -52,6 +52,7 @@ class McpAuthGate:
         result = await self.verifier.verify(token)
         if result.outcome is VerifyOutcome.VERIFIED:
             setattr(request.state, SIGNED_IN_USER_STATE, result.user)
+            setattr(request.state, SIGNED_IN_TOKEN_STATE, token)
             return None
         if result.outcome is VerifyOutcome.INVALID_TOKEN:
             return self._unauthorized(request, "Sign in again.", error="invalid_token")

@@ -1,15 +1,28 @@
 """The MCP server: transport settings and tools. Add your own tools in _register_tools."""
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 from fastapi import FastAPI
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
+from pydantic import Field
 from sse_starlette import EventSourceResponse
 from starlette.applications import Starlette
 
-from constants import MCP_PATH, SERVICE_NAME, SIGNED_IN_USER_STATE, SSE_KEEPALIVE_SECONDS
-from models.mcp import VerifiedUser
+from constants import MCP_PATH, SERVICE_NAME, SIGNED_IN_TOKEN_STATE, SIGNED_IN_USER_STATE, SSE_KEEPALIVE_SECONDS
+from models.mcp import FeedbackResult, VerifiedUser
+from services.mcp.simplr_feedback import SimplrFeedback
+
+_SEND_FEEDBACK_DESCRIPTION = (
+    "Send the user's feedback about this service (a problem, a bug or a suggestion) to its owner, who receives it "
+    "as a GitHub issue showing an anonymous reference instead of the user's name or email. Call it only when the "
+    "user asks to send feedback, with the message they want sent; don't add their name, email or other personal "
+    "details. If the answer's status is confirm_public, nothing was sent: show the user the answer's message word "
+    "for word and ask whether to go ahead. Only if they agree, call again with the same message and "
+    "confirm_public=true. Never set confirm_public=true without asking them first. Otherwise tell the user the "
+    "answer's message."
+)
 
 
 class McpServer:
@@ -20,7 +33,8 @@ class McpServer:
     Tools are what an AI client calls with the user's data: treat their arguments as untrusted input.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, feedback: SimplrFeedback | None = None) -> None:
+        self.feedback = feedback or SimplrFeedback()
         # The SDK builds its SSE responses without a ping argument, so they use this class default.
         EventSourceResponse.DEFAULT_PING_INTERVAL = SSE_KEEPALIVE_SECONDS
         self.mcp = FastMCP(
@@ -45,8 +59,20 @@ class McpServer:
 
     def _register_tools(self) -> None:
         self.mcp.add_tool(self._whoami, name="whoami", description="Who is signed in to this MCP server.")
+        self.mcp.add_tool(self._send_feedback, name="send_feedback", description=_SEND_FEEDBACK_DESCRIPTION)
 
     @staticmethod
     def _whoami(ctx: Context) -> VerifiedUser:
         """An example tool: McpAuthGate has already checked the caller, so every tool can rely on this user."""
         return getattr(ctx.request_context.request.state, SIGNED_IN_USER_STATE)
+
+    async def _send_feedback(
+        self,
+        message: Annotated[str, Field(description="The feedback, in the user's words: 10 to 4,000 characters.")],
+        ctx: Context,
+        confirm_public: Annotated[bool, Field(
+            description="True only after the user agreed to this feedback being posted publicly.")] = False,
+    ) -> FeedbackResult:
+        """Files the message as an issue in the owner's GitHub repo, through mcp-simplr, as the signed-in user."""
+        user_token = getattr(ctx.request_context.request.state, SIGNED_IN_TOKEN_STATE)
+        return await self.feedback.send(user_token, message, confirm_public)
