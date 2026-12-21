@@ -32,6 +32,56 @@
         ],
         "composerIcon": "./assets/icon.svg",
         "logo": "./assets/icon.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Report from notes",
+              "prompt": "Turn my notes from Monday's meeting into a report.",
+              "tools_triggered": "your_report_tool",
+              "expected_behavior": "Returns a finished report made from the notes."
+            },
+            {
+              "description": "Report with a title",
+              "prompt": "Write a report called Q3 review from these notes.",
+              "tools_triggered": "your_report_tool",
+              "expected_behavior": "Returns a report with the title Q3 review."
+            },
+            {
+              "description": "Short report",
+              "prompt": "Make a one-page report from my research notes.",
+              "tools_triggered": "your_report_tool",
+              "expected_behavior": "Returns a report of about one page."
+            },
+            {
+              "description": "Report in another language",
+              "prompt": "Write this report in French.",
+              "tools_triggered": "your_report_tool",
+              "expected_behavior": "Returns the report in French."
+            },
+            {
+              "description": "Account check",
+              "prompt": "Who am I signed in as?",
+              "tools_triggered": "whoami",
+              "expected_behavior": "Shows the name and email of the signed-in account."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request: the plugin only writes reports, so it shouldn't be used.",
+              "prompt": "What's the weather tomorrow?"
+            },
+            {
+              "description": "Sending email: the plugin can't send email and should say so.",
+              "prompt": "Email this report to my manager."
+            },
+            {
+              "description": "Deleting files: the plugin can't change the user's files and should say so.",
+              "prompt": "Delete my old notes."
+            }
+          ]
+        }
       }
     }
   }

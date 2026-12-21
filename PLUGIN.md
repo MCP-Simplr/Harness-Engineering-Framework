@@ -36,6 +36,36 @@ On Windows, hook scripts lose the "executable" mark that macOS and Linux need. C
 
 The build only makes sure a package can be accepted for checking. Each store then reviews the plugin itself.
 
+## Check it against the store rules
+
+`just check-store` finds what the stores would refuse, before you submit. It changes nothing, not even `dist/`.
+
+| It checks | If not |
+|---|---|
+| The plugin builds, and the ChatGPT/Codex ZIP has no hooks and one MCP server | Fails |
+| No compiled, packed or minified files | Fails; warns about PDFs and `.ico` files |
+| No price or checkout link in skills, tool descriptions, `plugin.json` or `mcp.json` | Fails; warns about amounts and links that may be something else |
+| Privacy, support and terms pages, and your docs (`homepage`), are set and answer 200 | Fails |
+| 3 example prompts (`defaultPrompt`), and 5 positive and 3 negative test cases (`review.test_cases` in `plugin.json`) | Fails |
+| Your project has a store review login. Set `SIMPLR_PROJECT_KEY` for this one; without it you get a warning | Fails |
+| No skill or tool text tells Claude to fetch or follow instructions from elsewhere | Warns |
+
+Patterns can't always tell your price from an amount your plugin works with. Any amount in `plugin.json` counts as a
+price. In a skill or tool text, "rent over $2,000 per month" does too: write "a monthly rent over $2,000" instead.
+
+Tool descriptions are read from the code in your `*_agent` folders. The check lists tools it finds but can't read, such
+as a description put together while the server runs. If Claude Code is installed, Claude also reads the skill and tool
+texts, on your own Claude plan; `--no-review` skips that.
+
+The deploy workflow runs the same check on every push, without Claude's reading. **A failure stops the deploy**, of your
+server too; a warning doesn't, and neither does a crash in the check itself. It is skipped while `plugin/` is still the
+sample or there is no `plugin/` folder.
+
+A clean result doesn't mean a store will accept the plugin: each store also reviews it. The rules, their sources and the
+day they were read are in [`scripts/store_check/rules.py`](scripts/store_check/rules.py). After changing a rule, add a
+case to `scripts/store_check/golden/cases.py` and run `just eval-store-check`; after changing the text Claude is given,
+run `just eval-store-check --review`.
+
 ## OpenAI's domain check
 
 OpenAI asks you to prove that you control your server's address. It shows you a token:

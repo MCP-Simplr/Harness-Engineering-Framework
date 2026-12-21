@@ -3,10 +3,12 @@
 # This workflow builds and deploys nothing itself. It only:
 #   0. asks mcp-simplr which Google Cloud project this repo deploys to (scripts/deploy_config.py). If the repo
 #      isn't connected yet it stops here with a notice saying what to ask your coding agent,
-#   1. signs in to that project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
-#   2. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
+#   1. checks plugin/ against the Claude and ChatGPT/Codex store rules (scripts/check_store.py). A broken rule stops the
+#      deploy; a warning doesn't. Skipped if you publish no plugin (no plugin/ folder, or still the sample),
+#   2. signs in to that project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
+#   3. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
 #      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
-#   3. asks mcp-simplr to deploy this commit and prints the answer.
+#   4. asks mcp-simplr to deploy this commit and prints the answer.
 # mcp-simplr then builds each *_agent/backend/Dockerfile; the result shows on your mcp-simplr dashboard.
 
 name: mcp-simplr deploy
@@ -43,6 +45,17 @@ jobs:
           VAR_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.MCP_SIMPLR_WORKLOAD_IDENTITY_PROVIDER }}
           VAR_SERVICE_ACCOUNT: ${{ vars.MCP_SIMPLR_SERVICE_ACCOUNT }}
         run: python3 scripts/deploy_config.py
+
+      - name: Check the plugin against the store rules
+        if: steps.gcp.outputs.ready == 'true'
+        env:
+          SIMPLR_PROJECT_KEY: ${{ secrets.SIMPLR_PROJECT_KEY }} # only asks if your store review login exists
+        run: |
+          if [ -f scripts/check_store.py ]; then
+            python3 scripts/check_store.py --deploy
+          else
+            echo "scripts/check_store.py isn't in this repo, so no plugin was checked."
+          fi
 
       - name: Sign in to your mcp-simplr Google Cloud project
         if: steps.gcp.outputs.ready == 'true'

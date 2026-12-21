@@ -32,7 +32,8 @@ anything here; `just --list` shows every recipe. The project recipes take
 the name: `just run-agent <name>`, `just test-agent <name>`,
 `just run-app <name>`, `just build-app <name>`. `just check-layout` runs the
 layout check and `just test-scripts` tests `scripts/`. `just build-plugin` packages
-`plugin/` for the Claude and ChatGPT/Codex stores ([PLUGIN.md](PLUGIN.md)). Deploying with
+`plugin/` for the Claude and ChatGPT/Codex stores, `just check-store` checks it against the stores' rules, and
+`just eval-store-check` measures that check on its golden set ([PLUGIN.md](PLUGIN.md)). Deploying with
 mcp-simplr is optional and described in [DEPLOY.md](DEPLOY.md).
 
 ## Agentic team workflow
