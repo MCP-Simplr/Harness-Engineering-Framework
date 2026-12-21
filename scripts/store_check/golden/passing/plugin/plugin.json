@@ -1,0 +1,95 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "acme-reports",
+  "version": "0.1.0",
+  "description": "Turns your notes into a finished report.",
+  "author": {
+    "name": "Acme",
+    "email": "support@acme.example",
+    "url": "https://acme.example"
+  },
+  "homepage": "https://acme.example/docs",
+  "repository": "https://github.com/acme/checkout",
+  "license": "MIT",
+  "keywords": [
+    "reports",
+    "writing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Acme Reports",
+        "shortDescription": "Turn notes into a report",
+        "longDescription": "Turns your notes into a finished report. For teams that write reports often. It can't send them.",
+        "developerName": "Acme",
+        "category": "Productivity",
+        "capabilities": [
+          "Write reports"
+        ],
+        "websiteURL": "https://acme.example",
+        "supportURL": "https://acme.example/support",
+        "privacyPolicyURL": "https://acme.example/privacy",
+        "termsOfServiceURL": "https://acme.example/terms",
+        "defaultPrompt": [
+          "Turn these meeting notes into a report.",
+          "Write a one-page report from my research.",
+          "Who am I signed in as?"
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Report from notes",
+              "prompt": "Turn my notes from Monday's meeting into a report.",
+              "tools_triggered": "write_report",
+              "expected_behavior": "Returns a finished report made from the notes."
+            },
+            {
+              "description": "Report with a title",
+              "prompt": "Write a report called Q3 review from these notes.",
+              "tools_triggered": "write_report",
+              "expected_behavior": "Returns a report with the title Q3 review."
+            },
+            {
+              "description": "Short report",
+              "prompt": "Make a one-page report from my research notes.",
+              "tools_triggered": "write_report",
+              "expected_behavior": "Returns a report of about one page."
+            },
+            {
+              "description": "Report in another language",
+              "prompt": "Write this report in French.",
+              "tools_triggered": "write_report",
+              "expected_behavior": "Returns the report in French."
+            },
+            {
+              "description": "Account check",
+              "prompt": "Who am I signed in as?",
+              "tools_triggered": "whoami",
+              "expected_behavior": "Shows the name and email of the signed-in account."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request: the plugin only writes reports, so it shouldn't be used.",
+              "prompt": "What's the weather tomorrow?"
+            },
+            {
+              "description": "Sending email: the plugin can't send email and should say so.",
+              "prompt": "Email this report to my manager."
+            },
+            {
+              "description": "Deleting files: the plugin can't change the user's files and should say so.",
+              "prompt": "Delete my old notes."
+            }
+          ]
+        },
+        "commerce": true,
+        "commerce_description": "Customers pay A$2 per report on our website, never inside the plugin."
+      }
+    }
+  }
+}

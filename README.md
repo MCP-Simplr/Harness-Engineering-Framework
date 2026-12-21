@@ -29,7 +29,8 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
   `_agent` services with [mcp-simplr](https://mcp-simplr.au), into a Google
   Cloud project you own. See [DEPLOY.md](DEPLOY.md).
 - **`plugin/` / `PLUGIN.md`** — a sample AI plugin; `just build-plugin`
-  packages it for the Claude store and for ChatGPT/Codex. See
+  packages it for the Claude store and for ChatGPT/Codex, and
+  `just check-store` checks it against their rules. See
   [PLUGIN.md](PLUGIN.md); delete `plugin/` if you don't publish one.
 - **`.claude/skills/`** — on-demand reference material: software-engineering
   principles, design patterns (including MCP/A2A topology and agent-harness

@@ -19,7 +19,7 @@ _FOLDERS = ("skills", "assets", HOOKS_DIR)
 # Names that usually hold secrets.
 _PRIVATE_SUFFIXES = {".env", ".pem", ".key", ".p12", ".pfx"}
 # Left behind by the OS or Python; never part of a plugin.
-_JUNK_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini", "__pycache__"}
+JUNK_NAMES = {".DS_Store", "Thumbs.db", "desktop.ini", "__pycache__"}
 _REQUIRED_LISTING = ("displayName", "shortDescription", "longDescription", "developerName")
 _IMAGE_FIELDS = ("logo", "logoDark", "composerIcon", "composerIconDark")
 _REQUIRED_IMAGES = ("logo", "composerIcon")
@@ -62,7 +62,7 @@ class PluginSource:
         for path in sorted(self.root.rglob("*"), key=lambda found: found.relative_to(self.root).as_posix()):
             relative = path.relative_to(self.root)
             name = relative.as_posix()
-            if _JUNK_NAMES.intersection(relative.parts):
+            if JUNK_NAMES.intersection(relative.parts):
                 continue
             # Also catches Windows folder links (junctions), which is_symlink doesn't report.
             if path.resolve() != real_root / relative:

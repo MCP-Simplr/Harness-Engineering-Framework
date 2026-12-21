@@ -20,6 +20,8 @@ You don't need the whole template to deploy. Copy these into your repo:
 - [`scripts/deploy_config.py`](scripts/deploy_config.py)
 - [`scripts/sync_deploy_settings.py`](scripts/sync_deploy_settings.py)
 - [`scripts/layout/`](scripts/layout/)
+- Only if you publish a store plugin: [`scripts/check_store.py`](scripts/check_store.py),
+  [`scripts/store_check/`](scripts/store_check/) and [`scripts/plugin_build/`](scripts/plugin_build/)
 
 The workflow uses those scripts to find your Google Cloud project and copy your settings. Lay out each service like this:
 

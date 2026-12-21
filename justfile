@@ -42,6 +42,14 @@ build-app name:
 build-plugin:
     uv run --no-project python scripts/build_plugin.py
 
+# Check the plugin against both stores' rules before you submit it. Flags: --no-review (skip Claude reading the texts).
+check-store *flags:
+    uv run --no-project python scripts/check_store.py {{flags}}
+
+# Measure check-store on its golden set. Add --review after changing scripts/store_check/reviewer_prompt.md.
+eval-store-check *flags:
+    uv run --no-project python scripts/eval_store_check.py {{flags}}
+
 # ── Repo-wide tooling ────────────────────────────────────────────────────
 
 # One-time local setup: wires up the pre-commit hook (layout check blocks; dangling refs warn).
