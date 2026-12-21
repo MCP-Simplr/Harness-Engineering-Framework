@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sample-reports",
+  "version": "0.1.0",
+  "description": "Turns your notes into a finished report. Replace this with one or two sentences about your plugin.",
+  "author": {
+    "name": "Your Company",
+    "email": "support@example.com",
+    "url": "https://example.com"
+  },
+  "homepage": "https://example.com/docs",
+  "repository": "https://github.com/example/sample-reports",
+  "license": "MIT",
+  "keywords": ["reports", "writing"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sample Reports",
+        "shortDescription": "Turn notes into a report",
+        "longDescription": "Turns your notes into a finished report. Say what the plugin does, who it is for and what it can't do.",
+        "developerName": "Your Company",
+        "category": "Productivity",
+        "capabilities": ["Write reports"],
+        "websiteURL": "https://example.com",
+        "supportURL": "https://example.com/support",
+        "privacyPolicyURL": "https://example.com/privacy",
+        "termsOfServiceURL": "https://example.com/terms",
+        "defaultPrompt": [
+          "Turn these meeting notes into a report.",
+          "Write a one-page report from my research.",
+          "Who am I signed in as?"
+        ],
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

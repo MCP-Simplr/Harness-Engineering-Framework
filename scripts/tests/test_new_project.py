@@ -43,7 +43,7 @@ def test_agent_without_mcp(tmp_path):
     create_project("agent", "demo", with_db=False, root=tmp_path)
 
     backend = tmp_path / "demo_agent" / "backend"
-    for mcp_only in ("services/mcp", "endpoints/mcp", "models/mcp.py", "tests/services/mcp", "tests/endpoints/mcp"):
+    for mcp_only in ("services/mcp", "endpoints/mcp", "models/mcp.py", "models/charge.py", "tests/services/mcp", "tests/endpoints/mcp"):
         assert not (backend / mcp_only).exists(), mcp_only
     assert "mcp" not in (backend / "pyproject.toml").read_text(encoding="utf-8")
     assert "McpServer" not in (backend / "main.py").read_text(encoding="utf-8")

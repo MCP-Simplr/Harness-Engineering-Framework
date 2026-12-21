@@ -28,6 +28,9 @@ all driven by GitHub Issue tickets that trace back to a PRD/TRD.
   `setup/connect-google-cloud.sh`** — optional one-click deployment of your
   `_agent` services with [mcp-simplr](https://mcp-simplr.au), into a Google
   Cloud project you own. See [DEPLOY.md](DEPLOY.md).
+- **`plugin/` / `PLUGIN.md`** — a sample AI plugin; `just build-plugin`
+  packages it for the Claude store and for ChatGPT/Codex. See
+  [PLUGIN.md](PLUGIN.md); delete `plugin/` if you don't publish one.
 - **`.claude/skills/`** — on-demand reference material: software-engineering
   principles, design patterns (including MCP/A2A topology and agent-harness
   reliability patterns), algorithms, a 5-tier guardrail framework, and the

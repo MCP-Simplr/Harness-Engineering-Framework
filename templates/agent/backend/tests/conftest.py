@@ -17,4 +17,5 @@ def _no_real_mcp_simplr_settings(monkeypatch):
     """A developer's backend/.env must never send a real project key anywhere from a test."""
     monkeypatch.setattr(get_settings(), "simplr_project_key", SecretStr("simplr_owner_test_dummy"))
     monkeypatch.setattr(get_settings(), "mcp_simplr_public_url", "")
+    monkeypatch.setattr(get_settings(), "openai_apps_challenge", "")
 #{/mcp}

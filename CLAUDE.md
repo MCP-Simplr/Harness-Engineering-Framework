@@ -31,7 +31,8 @@ The root **`justfile`** is the single way anyone (human or agent) runs
 anything here; `just --list` shows every recipe. The project recipes take
 the name: `just run-agent <name>`, `just test-agent <name>`,
 `just run-app <name>`, `just build-app <name>`. `just check-layout` runs the
-layout check and `just test-scripts` tests `scripts/`. Deploying with
+layout check and `just test-scripts` tests `scripts/`. `just build-plugin` packages
+`plugin/` for the Claude and ChatGPT/Codex stores ([PLUGIN.md](PLUGIN.md)). Deploying with
 mcp-simplr is optional and described in [DEPLOY.md](DEPLOY.md).
 
 ## Agentic team workflow

@@ -4,3 +4,5 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
 templates/** text eol=lf
+# Hook scripts in the store packages break on CRLF.
+plugin/** text=auto eol=lf

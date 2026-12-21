@@ -25,7 +25,7 @@ def test_setting_names_come_from_every_agent(repo):
     (repo / "store_agent/backend/.env.example").write_text("DATABASE_URL=x\nGITHUB_TOKEN=x\nAPI_KEY=\n", encoding="utf-8")
 
     # tools_agent (--mcp) also lists MCP_SIMPLR_PUBLIC_URL, which the deploy sets itself: never copied.
-    assert setting_names(repo) == ["API_KEY", "DATABASE_URL", "LOG_LEVEL", "SIMPLR_PROJECT_KEY"]
+    assert setting_names(repo) == ["API_KEY", "DATABASE_URL", "LOG_LEVEL", "OPENAI_APPS_CHALLENGE", "SIMPLR_PROJECT_KEY"]
 
 
 def test_app_settings_are_not_copied(repo):
@@ -79,7 +79,7 @@ def test_main_never_prints_values(repo, monkeypatch, capsys):
     assert exit_code == 1
     assert "Could not copy DENIED_KEY" in printed
     # tools_agent (--mcp) adds SIMPLR_PROJECT_KEY; MCP_SIMPLR_PUBLIC_URL is the deploy's, so never reported.
-    assert "Not set in GitHub, so not copied: DATABASE_URL, SIMPLR_PROJECT_KEY, UNSET" in printed
+    assert "Not set in GitHub, so not copied: DATABASE_URL, OPENAI_APPS_CHALLENGE, SIMPLR_PROJECT_KEY, UNSET" in printed
     for value in [*secret_values.values(), "DEBUG"]:
         assert value not in printed
 

@@ -102,6 +102,16 @@ def test_send_feedback_is_listed_for_ai_clients(client, verify_as):
     assert tool["inputSchema"]["properties"]["confirm_public"]["default"] is False
 
 
+def test_every_tool_has_the_annotations_the_stores_require(client, verify_as):
+    verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
+    response = post_mcp(client, {"Authorization": "Bearer good-token"}, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+
+    [message] = sse_messages(response)
+    for tool in message["result"]["tools"]:
+        for hint in ("readOnlyHint", "destructiveHint", "openWorldHint"):
+            assert isinstance(tool["annotations"].get(hint), bool), f"{tool['name']}: {hint}"
+
+
 def test_send_feedback_passes_on_the_signed_in_users_token(client, verify_as, monkeypatch):
     verify_as(VerifyResult(outcome=VerifyOutcome.VERIFIED, user=USER))
     sent = []

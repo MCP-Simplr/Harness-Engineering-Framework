@@ -33,6 +33,7 @@ FEATURE_ONLY_PATHS = {
         Path("backend") / "services" / "mcp",
         Path("backend") / "endpoints" / "mcp",
         Path("backend") / "models" / "mcp.py",
+        Path("backend") / "models" / "charge.py",
         Path("backend") / "tests" / "services" / "mcp",
         Path("backend") / "tests" / "endpoints" / "mcp",
     ),

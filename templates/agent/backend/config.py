@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     # Set by the mcp-simplr deploy to your project's address (its run.app URL or your own domain). Leave it empty
     # locally: the server then names its own address.
     mcp_simplr_public_url: str = ""
+    # The token OpenAI shows when you submit your plugin, served publicly to prove you control this address.
+    openai_apps_challenge: str = ""
 #{/mcp}
 
 
