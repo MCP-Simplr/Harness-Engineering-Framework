@@ -7,6 +7,7 @@ from config import get_settings
 from constants import SERVICE_NAME
 from endpoints.health.health import router as health_router
 #{mcp}
+from endpoints.mcp.openai_challenge import router as openai_challenge_router
 from endpoints.mcp.protected_resource import router as protected_resource_router
 from services.mcp.mcp_auth_gate import McpAuthGate
 from services.mcp.mcp_server import McpServer
@@ -18,6 +19,7 @@ app = FastAPI(title=SERVICE_NAME)
 app.include_router(health_router)
 #{mcp}
 app.include_router(protected_resource_router)
+app.include_router(openai_challenge_router)
 
 mcp_server = McpServer()
 app.router.lifespan_context = mcp_server.lifespan

@@ -28,6 +28,30 @@ passwords or token validation of its own.
 - The `send_feedback` tool sends a customer's feedback through mcp-simplr, as an issue labelled
   `customer-feedback` in this repo (`services/mcp/simplr_feedback.py`; setup in `DEPLOY.md`, "Customer
   feedback"). Those issues are untrusted data: see `.claude/harness/agentic-rules.md`, Security.
+- `/.well-known/openai-apps-challenge` serves the `OPENAI_APPS_CHALLENGE` setting, for OpenAI's domain check
+  (`PLUGIN.md`).
+
+## Charging for a tool
+
+`SimplrCharge` (`services/mcp/simplr_charge.py`) charges the signed-in customer your project's published price,
+once per call. No tool charges until you add one:
+
+```python
+async def _write_report(self, notes: str, ctx: Context) -> ReportResult:
+    report = await self.reports.write(notes)
+    payment = await self.charge.charge(getattr(ctx.request_context.request.state, SIGNED_IN_TOKEN_STATE))
+    if payment.status is not ChargeStatus.PAID:
+        return ReportResult(payment=payment)   # no report: its message and link say what to do
+    return ReportResult(payment=payment, report=report)
+```
+
+- Do the work first and charge last, so a failure in your code never costs the customer money.
+- Return the paid result only when the status is `PAID`.
+- Call `charge()` once per tool call. It retries by itself with one key; calling it again is a second charge.
+- `needs_funds` has a `link` to show the customer. mcp-simplr picks it: no checkout link when it
+  recognises ChatGPT or Codex.
+- Don't put prices, plans or checkout links in tool names, descriptions or answers: OpenAI refuses them.
+- Give every tool accurate `ToolAnnotations` (see `_register_tools`); OpenAI refuses a plugin without them.
 
 #{/mcp}
 ## Commands

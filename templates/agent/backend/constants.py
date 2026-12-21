@@ -21,4 +21,13 @@ SIGNED_IN_TOKEN_STATE = "simplr_user_token"
 MCP_SIMPLR_FEEDBACK_PATH = "/v1/feedback-service/feedback"
 # mcp-simplr makes several GitHub calls per feedback, each with its own 10 s limit.
 MCP_SIMPLR_FEEDBACK_TIMEOUT_SECONDS = 45
+# Charging the customer (services/mcp/simplr_charge.py).
+MCP_SIMPLR_CHARGE_PATH = "/v1/payment-service/charge/once"
+MCP_SIMPLR_CHARGE_TIMEOUT_SECONDS = 30
+# Waits between tries of one charge. With the timeout, at most about 2.5 minutes of a tool call's 5.
+MCP_SIMPLR_CHARGE_RETRY_DELAYS_SECONDS = (2, 5, 15)
+# The only site whose payment and information pages a tool may show to a customer.
+MCP_SIMPLR_SITE_HOST = "mcp-simplr.au"
+# OpenAI's domain check fetches this exact path. https://developers.openai.com/plugins/deploy/submission
+OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge"
 #{/mcp}

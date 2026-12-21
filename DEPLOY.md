@@ -290,6 +290,10 @@ sign in through mcp-simplr before any tool runs.
 - Tool calls stream their answer with a keep-alive every 15 seconds, so slow tools keep working. A request
   can take up to 5 minutes.
 
+### Publishing a plugin
+
+To list your server as a plugin in the Claude or ChatGPT/Codex store, see [PLUGIN.md](PLUGIN.md).
+
 ### Customer feedback
 
 Every MCP server has a `send_feedback` tool. A customer asks their AI to send feedback, and it arrives as an

@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import FastAPI
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
 from pydantic import Field
 from sse_starlette import EventSourceResponse
 from starlette.applications import Starlette
@@ -58,8 +59,16 @@ class McpServer:
             yield
 
     def _register_tools(self) -> None:
-        self.mcp.add_tool(self._whoami, name="whoami", description="Who is signed in to this MCP server.")
-        self.mcp.add_tool(self._send_feedback, name="send_feedback", description=_SEND_FEEDBACK_DESCRIPTION)
+        """OpenAI refuses a plugin when any tool lacks accurate annotations, so set all three hints on yours too."""
+        self.mcp.add_tool(
+            self._whoami, name="whoami", description="Who is signed in to this MCP server.",
+            annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False),
+        )
+        # openWorldHint: it can post publicly, as an issue in your GitHub repo.
+        self.mcp.add_tool(
+            self._send_feedback, name="send_feedback", description=_SEND_FEEDBACK_DESCRIPTION,
+            annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
+        )
 
     @staticmethod
     def _whoami(ctx: Context) -> VerifiedUser:

@@ -36,6 +36,12 @@ run-app name:
 build-app name:
     cd {{name}}_app && npm run build
 
+# ── Store plugin (plugin/README.md is the plugin's own; PLUGIN.md explains the build) ─────────
+
+# Build plugin/ for both stores: dist/claude/ (Claude) and dist/openai/plugin.zip (ChatGPT and Codex).
+build-plugin:
+    uv run --no-project python scripts/build_plugin.py
+
 # ── Repo-wide tooling ────────────────────────────────────────────────────
 
 # One-time local setup: wires up the pre-commit hook (layout check blocks; dangling refs warn).
