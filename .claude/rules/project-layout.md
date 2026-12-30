@@ -50,6 +50,8 @@ Fixing a violation:
 - **Two classes in a services file**: split into one file each in the same `services/<domain>/`.
 - **Public helper function** in services/repositories: make it a method, or private (`_name`).
 - **Settings and `.env.example` differ**: they must list the same names; add the missing side.
+- **The deploy doesn't pass a setting** (or still passes a removed one): run `just update-deploy-workflow`
+  and commit `.github/workflows/mcp-simplr-deploy.yml` with the change. Don't edit its settings block by hand.
 - **A folder not in the tree** (`utils/`, `helpers/`): move the code into a service under
   `services/<domain>/`.
 - **`db/` without `database_url`**: databases are added with the `DATABASE_URL` setting; add the field.

@@ -3,17 +3,21 @@
 Run by .github/workflows/mcp-simplr-deploy.yml: copies this repo's GitHub Secrets/Variables into the
 project's Google Secret Manager, so the deployed services can read them. Stdlib only.
 
-Only names listed in a `<name>_agent/backend/.env.example` are copied. A Secret wins over a Variable with
-the same name. Values are never printed; only names are.
+Only names listed in a `<name>_agent/backend/.env.example` are copied. The workflow's settings block passes
+each one as SETTING_<NAME> (a Secret wins over a Variable with the same name). Values are never printed;
+only names are.
 
-Environment:
-    GITHUB_SECRETS_JSON   ${{ toJSON(secrets) }}
-    GITHUB_VARS_JSON      ${{ toJSON(vars) }}
-    GCP_PROJECT           the Google Cloud project mcp-simplr created for this repo
+Usage:
+    python3 scripts/sync_deploy_settings.py                     # in the workflow: copy the settings
+    python3 scripts/sync_deploy_settings.py --update-workflow   # after editing an .env.example: rewrite the block
+
+Environment (copying):
+    SETTING_<NAME>   one per setting, from the workflow's settings block
+    GCP_PROJECT      the Google Cloud project mcp-simplr created for this repo
 """
 from __future__ import annotations
 
-import json
+import argparse
 import os
 import subprocess
 import sys
@@ -21,35 +25,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from layout.env_file import read_env_keys  # noqa: E402  (needs the sys.path line above)
+from layout.deploy_workflow import (  # noqa: E402  (needs the sys.path line above)
+    ENV_PREFIX,
+    UPDATE_COMMAND,
+    WORKFLOW,
+    WorkflowError,
+    not_passed,
+    setting_names,
+    update_workflow,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-# GitHub adds its own token to `secrets`; it is never a service setting. The mcp-simplr deploy sets
-# MCP_SIMPLR_PUBLIC_URL on the service itself, so a Secret must never stand in for it.
-EXCLUDED_NAMES = {"GITHUB_TOKEN", "MCP_SIMPLR_PUBLIC_URL"}
 # gcloud's message when the secret itself doesn't exist yet.
 NOT_FOUND_MARKER = "NOT_FOUND"
 MAX_ERROR_CHARS = 500
 
 
-def setting_names(root: Path) -> list[str]:
-    """Every setting name listed in any <name>_agent/backend/.env.example."""
-    names: set[str] = set()
-    for env_file in sorted(root.glob("*_agent/backend/.env.example")):
-        keys, _ = read_env_keys(env_file)  # malformed lines are the layout check's job, not this one's
-        names.update(keys)
-    return sorted(names - EXCLUDED_NAMES)
-
-
-def collect_values(names: list[str], secrets: dict, variables: dict) -> tuple[dict[str, str], list[str]]:
+def collect_values(names: list[str], environ: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     """Return ({name: value} to copy, [names with no value in GitHub])."""
-    secrets = {str(key).upper(): value for key, value in secrets.items()}
-    variables = {str(key).upper(): value for key, value in variables.items()}
     values: dict[str, str] = {}
     missing: list[str] = []
     for name in names:
-        value = secrets.get(name) or variables.get(name)
-        if isinstance(value, str) and value:
+        value = environ.get(ENV_PREFIX + name, "")
+        if value:
             values[name] = value
         else:
             missing.append(name)
@@ -79,24 +77,25 @@ class SecretManagerWriter:
         return self.runner(command, input=value, capture_output=True, text=True)
 
 
-def load_json_env(name: str) -> dict:
-    try:
-        loaded = json.loads(os.environ.get(name) or "{}")
-    except json.JSONDecodeError:
-        raise SystemExit(f"{name} is not valid JSON")  # don't echo it: it holds secret values
-    return loaded if isinstance(loaded, dict) else {}
-
-
-def main() -> int:
+def copy_settings(root: Path) -> int:
     project = os.environ.get("GCP_PROJECT", "")
     if not project:
         print("::error::GCP_PROJECT is not set; see DEPLOY.md")
         return 1
-    names = setting_names(REPO_ROOT)
+    names = setting_names(root)
     if not names:
         print("No settings listed in any *_agent/backend/.env.example; nothing to copy.")
         return 0
-    values, missing = collect_values(names, load_json_env("GITHUB_SECRETS_JSON"), load_json_env("GITHUB_VARS_JSON"))
+    try:
+        unpassed = not_passed(root, names)
+    except WorkflowError as error:
+        print(f"::error::{error}")
+        return 1
+    if unpassed:
+        print(f"::error::{WORKFLOW.as_posix()} doesn't pass {', '.join(unpassed)} to the deploy. "
+              f"Run {UPDATE_COMMAND}, then commit and push.")
+        return 1
+    values, missing = collect_values(names, dict(os.environ))
     writer = SecretManagerWriter(project)
     failed = []
     for name, value in values.items():
@@ -110,6 +109,31 @@ def main() -> int:
         print(f"::warning::Not set in GitHub, so not copied: {', '.join(missing)}. "
               "Settings with a default in config.py use it; a required one stops the service from starting.")
     return 1 if failed else 0
+
+
+def run_update(root: Path) -> int:
+    try:
+        changed = update_workflow(root)
+    except WorkflowError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    if not (root / WORKFLOW).is_file():
+        print(f"No {WORKFLOW.as_posix()} in this repo, so there is nothing to update.")
+    elif changed:
+        print(f"Updated the settings block in {WORKFLOW.as_posix()}: {', '.join(setting_names(root)) or 'no settings'}.")
+    else:
+        print(f"{WORKFLOW.as_posix()} already passes every setting.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--update-workflow", action="store_true",
+                        help="rewrite the workflow's settings block from every .env.example, then stop")
+    args = parser.parse_args(argv)
+    if args.update_workflow:
+        return run_update(REPO_ROOT)
+    return copy_settings(REPO_ROOT)
 
 
 if __name__ == "__main__":

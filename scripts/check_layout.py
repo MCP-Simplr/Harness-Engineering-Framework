@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from layout.agent_checker import AgentChecker  # noqa: E402  (needs the sys.path line above)
 from layout.app_checker import AppChecker  # noqa: E402
+from layout.deploy_workflow import agent_setting_names, missing_from_workflow, unlisted_in_workflow  # noqa: E402
 from layout.violation import Violation  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -40,8 +41,16 @@ def is_project_name(name: str) -> bool:
 
 def check_project(project: Path) -> list[Violation]:
     if project.name.endswith(AGENT_SUFFIX):
-        return AgentChecker(project).check()
+        return AgentChecker(project).check() + check_deploy_settings(project)
     return AppChecker(project).check()
+
+
+def check_deploy_settings(agent: Path) -> list[Violation]:
+    """Every setting in the agent's .env.example must be passed by the deploy workflow (if the repo has one)."""
+    env_example = agent / "backend" / ".env.example"
+    if not env_example.is_file():
+        return []  # AgentChecker reports the missing file
+    return missing_from_workflow(agent.parent, agent_setting_names(env_example))
 
 
 def check_repo(root: Path) -> list[Violation]:
@@ -55,7 +64,7 @@ def check_repo(root: Path) -> list[Violation]:
         elif any((folder / marker).exists() for marker in PROJECT_MARKERS):
             violations.append(Violation(folder, None, "project folders are named <name>_agent or <name>_app "
                                                       "(create them with just new-agent / just new-app)"))
-    return violations
+    return violations + unlisted_in_workflow(root)
 
 
 def project_for_file(root: Path, file_path: str) -> Path | None:

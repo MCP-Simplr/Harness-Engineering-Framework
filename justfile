@@ -60,6 +60,10 @@ install-hooks:
 check-layout *projects:
     uv run --no-project python scripts/check_layout.py {{projects}}
 
+# After editing an *_agent/backend/.env.example: list its settings in the deploy workflow.
+update-deploy-workflow:
+    uv run --no-project python scripts/sync_deploy_settings.py --update-workflow
+
 # Warn-only dangling-reference check: staged deletions vs HEAD, grepped
 # against the index (what the commit will actually contain, not the
 # working tree). This is what .githooks/pre-commit runs automatically;

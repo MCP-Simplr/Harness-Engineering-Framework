@@ -119,6 +119,12 @@ Secrets and variables → Actions → Secrets → New repository secret**). A se
 (e.g. `LOG_LEVEL`) can be a Variable instead.
 
 - Only names listed in an `.env.example` are copied. Other Secrets in the repo are never sent anywhere.
+- The workflow names each setting on its own line, in the settings block of `mcp-simplr-deploy.yml`.
+  `just new-agent` adds a new service's settings there. **After adding a name to an `.env.example` by hand, run
+  `just update-deploy-workflow`** (without the framework: `python3 scripts/sync_deploy_settings.py --update-workflow`)
+  and commit the workflow with it. `just check-layout` says when the block is out of date, and a deploy stops with
+  that reason before copying anything. The workflow can't simply pass every Secret: GitHub holds runs that do that
+  for manual approval as possibly malicious.
 - A name means the same value for every service: if two `_agent`s both list `DATABASE_URL`, both get
   the one `DATABASE_URL` Secret. Use different names for values that must differ.
 - A setting you don't add uses its default from `config.py`. If it has no default, the service
