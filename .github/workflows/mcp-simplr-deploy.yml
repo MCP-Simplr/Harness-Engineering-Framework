@@ -7,7 +7,8 @@
 #      deploy; a warning doesn't. Skipped if you publish no plugin (no plugin/ folder, or still the sample),
 #   2. signs in to that project (set up by setup/connect-google-cloud.sh) with GitHub's OIDC token (no stored key),
 #   3. copies the GitHub Secrets/Variables named in each *_agent/backend/.env.example into that
-#      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed),
+#      project's Secret Manager (scripts/sync_deploy_settings.py; values are never printed). Each name has its
+#      own line in that step's settings block, written by `just update-deploy-workflow`,
 #   4. asks mcp-simplr to deploy this commit and prints the answer.
 # mcp-simplr then builds each *_agent/backend/Dockerfile; the result shows on your mcp-simplr dashboard.
 
@@ -67,9 +68,12 @@ jobs:
       - name: Copy settings to Secret Manager
         if: steps.gcp.outputs.ready == 'true'
         env:
-          GITHUB_SECRETS_JSON: ${{ toJSON(secrets) }}
-          GITHUB_VARS_JSON: ${{ toJSON(vars) }}
           GCP_PROJECT: ${{ steps.gcp.outputs.gcp_project }}
+          # One line per name in any *_agent/backend/.env.example; a Secret wins over a Variable.
+          # Written by `just update-deploy-workflow` (just new-agent runs it); `just check-layout` says when it's out of date.
+          # Never pass the whole secrets context at once: GitHub then holds every run for approval as possibly malicious.
+          # settings:start
+          # settings:end
         run: python3 scripts/sync_deploy_settings.py
 
       - name: Ask mcp-simplr to deploy

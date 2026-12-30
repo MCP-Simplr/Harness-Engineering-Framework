@@ -6,8 +6,8 @@ Usage (normally via just):
     python scripts/new_project.py agent <name> [--db] [--mcp]   # <name>_agent/, a FastAPI service
     python scripts/new_project.py app <name>            # <name>_app/, a Vite + React app
 
-Also writes .claude/agents/<name>-agent.md (or -app.md), the project's implementation subagent.
-Stdlib only.
+Also writes .claude/agents/<name>-agent.md (or -app.md), the project's implementation subagent, and for an
+agent adds its settings to the deploy workflow's settings block (when the repo has that workflow). Stdlib only.
 """
 from __future__ import annotations
 
@@ -15,6 +15,10 @@ import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from layout.deploy_workflow import WORKFLOW, WorkflowError, listed_names, update_workflow  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = REPO_ROOT / "templates"
@@ -120,6 +124,12 @@ def create_project(kind: str, name: str, with_db: bool, root: Path = REPO_ROOT, 
     for existing in (target, subagent):
         if existing.exists():
             raise TemplateError(f"{existing.relative_to(root).as_posix()} already exists")
+    workflow = root / WORKFLOW
+    if kind == "agent" and workflow.is_file():
+        try:
+            listed_names(workflow.read_text(encoding="utf-8"))
+        except WorkflowError as error:  # checked first, so nothing is written for a broken workflow
+            raise TemplateError(str(error)) from error
     values = {"name": name, "project": project, "slug": slug}
     source = TEMPLATES / kind
     written = []
@@ -129,6 +139,8 @@ def create_project(kind: str, name: str, with_db: bool, root: Path = REPO_ROOT, 
         written.append(target / relative)
     write_file(subagent, render((TEMPLATES / "subagents" / f"{kind}.md").read_text(encoding="utf-8"), values, features))
     written.append(subagent)
+    if kind == "agent" and update_workflow(root):
+        written.append(workflow)
     return written
 
 
@@ -136,6 +148,8 @@ def next_steps(kind: str, name: str, with_mcp: bool = False) -> str:
     project = f"{name}_{kind}"
     if kind == "agent":
         run = f"  cp {project}/backend/.env.example {project}/backend/.env\n  just test-agent {name}\n  just run-agent {name}"
+        if (REPO_ROOT / WORKFLOW).is_file():
+            run += f"\n  Commit {WORKFLOW.as_posix()} with the new project: its settings block now lists {project}'s settings."
         if with_mcp:
             run += (f"\n  Set SIMPLR_PROJECT_KEY in {project}/backend/.env to your mcp-simplr project key, and add it as a"
                     "\n  GitHub Secret with the same name for deploys: gh secret set SIMPLR_PROJECT_KEY (DEPLOY.md, MCP servers).")

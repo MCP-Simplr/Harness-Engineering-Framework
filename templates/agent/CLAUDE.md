@@ -62,8 +62,9 @@ async def _write_report(self, notes: str, ctx: Context) -> ReportResult:
 
 ## Settings
 
-Add a setting in three places, in this order: a field in `backend/config.py`, the same name upper-cased in
-`backend/.env.example`, and its real value as a GitHub repo Secret (see `DEPLOY.md`).
+Add a setting in this order: a field in `backend/config.py`, the same name upper-cased in
+`backend/.env.example`, then `just update-deploy-workflow` (commit the workflow with it), and its real value
+as a GitHub repo Secret (see `DEPLOY.md`).
 
 ## Gotchas
 
